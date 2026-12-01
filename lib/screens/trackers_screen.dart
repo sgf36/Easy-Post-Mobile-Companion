@@ -43,12 +43,20 @@ class _TrackersScreenState extends State<TrackersScreen> {
   SortBy _sort = SortBy.status;
   final Set<String> _hiddenStatuses = {};
   final Set<String> _hiddenCarriers = {};
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _future = _load();
     _loadShipments();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   /// Fetched beside the trackers, not before them, so the list is never held
@@ -103,9 +111,24 @@ class _TrackersScreenState extends State<TrackersScreen> {
   bool get _filtersActive => _hiddenStatuses.isNotEmpty || _hiddenCarriers.isNotEmpty;
 
   List<Tracker> _apply(List<Tracker> all) {
-    final list = all
+    var list = all
         .where((t) => !_hiddenStatuses.contains(t.status) && !_hiddenCarriers.contains(t.carrier))
         .toList();
+    if (_searchQuery.isNotEmpty) {
+      final q = _searchQuery.toLowerCase();
+      list = list.where((t) {
+        if (t.trackingCode.toLowerCase().contains(q)) return true;
+        if (carrierDisplayName(t.carrier).toLowerCase().contains(q)) return true;
+        final shipment = shipmentFor(t, _shipments);
+        if (shipment != null) {
+          final name = (shipment['to_address']?['name'] ?? '').toString().toLowerCase();
+          if (name.contains(q)) return true;
+          final place = formatPlace(shipment['to_address']).toLowerCase();
+          if (place.contains(q)) return true;
+        }
+        return false;
+      }).toList();
+    }
     switch (_sort) {
       case SortBy.status:
         list.sort((a, b) => statusOrder(a.status).compareTo(statusOrder(b.status)));
@@ -240,54 +263,82 @@ class _TrackersScreenState extends State<TrackersScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder<List<Tracker>>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return ListView(children: [
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(describeError(t, snapshot.error), textAlign: TextAlign.center),
-                ),
-              ]);
-            }
-            final all = snapshot.data ?? const [];
-            final shown = _apply(all);
-            if (all.isEmpty) {
-              return ListView(children: [
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(t.trackersEmpty, textAlign: TextAlign.center),
-                ),
-              ]);
-            }
-            return ListView(
-              children: [
-                if (_filtersActive || shown.length != all.length)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Text(t.trackersShowing(shown.length, all.length),
-                        style: Theme.of(context).textTheme.bodySmall),
-                  ),
-                for (final tracker in shown)
-                  TrackerTile(
-                    tracker: tracker,
-                    shipment: shipmentFor(tracker, _shipments),
-                  ),
-                if (shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(t.trackersNoMatch, textAlign: TextAlign.center),
-                  ),
-              ],
-            );
-          },
-        ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: t.searchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onChanged: (q) => setState(() => _searchQuery = q),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: FutureBuilder<List<Tracker>>(
+                future: _future,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return ListView(children: [
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(describeError(t, snapshot.error), textAlign: TextAlign.center),
+                      ),
+                    ]);
+                  }
+                  final all = snapshot.data ?? const [];
+                  final shown = _apply(all);
+                  if (all.isEmpty) {
+                    return ListView(children: [
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(t.trackersEmpty, textAlign: TextAlign.center),
+                      ),
+                    ]);
+                  }
+                  return ListView(
+                    children: [
+                      if (_filtersActive || _searchQuery.isNotEmpty || shown.length != all.length)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: Text(t.trackersShowing(shown.length, all.length),
+                              style: Theme.of(context).textTheme.bodySmall),
+                        ),
+                      for (final tracker in shown)
+                        TrackerTile(
+                          tracker: tracker,
+                          shipment: shipmentFor(tracker, _shipments),
+                        ),
+                      if (shown.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(t.trackersNoMatch, textAlign: TextAlign.center),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

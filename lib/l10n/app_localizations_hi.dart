@@ -506,4 +506,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'लंबित रिफ़ंड';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

@@ -23,6 +23,8 @@ class PickupsScreen extends StatefulWidget {
 class _PickupsScreenState extends State<PickupsScreen> {
   ProxyClient get _proxy => widget.proxy;
   late Future<List<Map<String, dynamic>>> _future;
+  String _searchQuery = '';
+  final _searchController = TextEditingController();
 
   /// Every cancel still waiting on the proxy. A set rather than one id: with a
   /// single id, the first cancel to finish cleared the spinner on the second,
@@ -35,12 +37,29 @@ class _PickupsScreenState extends State<PickupsScreen> {
     _future = _proxy.getPickups(widget.creds);
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _refresh() async {
     final f = _proxy.getPickups(widget.creds);
     setState(() {
       _future = f;
     });
     await f.catchError((_) => <Map<String, dynamic>>[]);
+  }
+
+  bool _matchesSearch(Map<String, dynamic> m) {
+    final q = _searchQuery.toLowerCase();
+    final id = (m['id'] ?? '').toString().toLowerCase();
+    if (id.contains(q)) return true;
+    final ref = (m['reference'] ?? '').toString().toLowerCase();
+    if (ref.contains(q)) return true;
+    final addr = formatAddress(m['address']).toLowerCase();
+    if (addr.contains(q)) return true;
+    return false;
   }
 
   Future<void> _cancel(Map<String, dynamic> pickup) async {
@@ -81,26 +100,55 @@ class _PickupsScreenState extends State<PickupsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t.navPickups)),
       drawer: NavDrawer(nav: widget.nav),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder<List<Map<String, dynamic>>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snap.hasError) {
-              return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(describeError(t, snap.error), textAlign: TextAlign.center))]);
-            }
-            final items = snap.data ?? const [];
-            if (items.isEmpty) {
-              return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(t.pickupsEmpty, textAlign: TextAlign.center))]);
-            }
-            return ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final m = items[i];
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: t.searchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onChanged: (q) => setState(() => _searchQuery = q),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: _future,
+                builder: (context, snap) {
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snap.hasError) {
+                    return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(describeError(t, snap.error), textAlign: TextAlign.center))]);
+                  }
+                  final items = snap.data ?? const [];
+                  if (items.isEmpty) {
+                    return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(t.pickupsEmpty, textAlign: TextAlign.center))]);
+                  }
+                  final filtered = _searchQuery.isEmpty ? items : items.where(_matchesSearch).toList();
+                  if (filtered.isEmpty) {
+                    return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(t.searchNoResults, textAlign: TextAlign.center))]);
+                  }
+                  return ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, i) {
+                      final m = filtered[i];
                 final id = (m['id'] ?? '—').toString();
                 final status = (m['status'] ?? '').toString();
                 final cancellable = pickupCancellable(m);
@@ -138,10 +186,13 @@ class _PickupsScreenState extends State<PickupsScreen> {
                     ),
                   ),
                 );
-              },
-            );
-          },
-        ),
+                },
+              );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

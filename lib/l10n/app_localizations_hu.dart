@@ -506,4 +506,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'Függő visszatérítések';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

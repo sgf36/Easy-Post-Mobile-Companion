@@ -500,4 +500,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => '대기 중인 환불';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

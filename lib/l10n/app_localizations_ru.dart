@@ -503,4 +503,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'Ожидаемые возвраты';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

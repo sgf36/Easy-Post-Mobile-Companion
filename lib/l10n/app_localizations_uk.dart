@@ -503,4 +503,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'Очікувані повернення';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

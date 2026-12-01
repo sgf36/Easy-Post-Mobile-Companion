@@ -34,11 +34,19 @@ class RefundsScreen extends StatefulWidget {
 class _RefundsScreenState extends State<RefundsScreen> {
   ProxyClient get _proxy => widget.proxy;
   late Future<List<Map<String, dynamic>>> _future;
+  String _searchQuery = '';
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _future = _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   /// Which shipments count as refund requests, and in what order, is decided by
@@ -61,28 +69,68 @@ class _RefundsScreenState extends State<RefundsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t.navRefunds)),
       drawer: NavDrawer(nav: widget.nav),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder<List<Map<String, dynamic>>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snap.hasError) {
-              return _message(describeError(t, snap.error));
-            }
-            final items = snap.data ?? const [];
-            if (items.isEmpty) return _message(t.refundsEmpty);
-            return ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) => _row(t, items[i]),
-            );
-          },
-        ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: t.searchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onChanged: (q) => setState(() => _searchQuery = q),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: _future,
+                builder: (context, snap) {
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snap.hasError) {
+                    return _message(describeError(t, snap.error));
+                  }
+                  final items = snap.data ?? const [];
+                  if (items.isEmpty) return _message(t.refundsEmpty);
+                  final filtered = _searchQuery.isEmpty ? items : items.where(_matchesSearch).toList();
+                  if (filtered.isEmpty) return _message(t.searchNoResults);
+                  return ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, i) => _row(t, filtered[i]),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  bool _matchesSearch(Map<String, dynamic> m) {
+    final q = _searchQuery.toLowerCase();
+    final code = (m['tracking_code'] ?? m['id'] ?? '').toString().toLowerCase();
+    if (code.contains(q)) return true;
+    final rate = m['selected_rate'] as Map<String, dynamic>?;
+    final carrier = carrierDisplayName((rate?['carrier'] ?? '').toString()).toLowerCase();
+    if (carrier.contains(q)) return true;
+    return false;
   }
 
   Widget _message(String text) => ListView(children: [

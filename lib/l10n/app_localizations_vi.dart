@@ -503,4 +503,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'Hoàn tiền đang chờ';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

@@ -1,55 +1,248 @@
 {
   "@@locale": "en",
-  "appTitle": "Easy-Post Mobile Companion",
   "@appTitle": {
     "description": "Product name. A brand, so it is identical in every language."
   },
-  "navTracking": "Tracking",
-  "@navTracking": {
-    "description": "Sidebar section: the list of tracked shipments."
+  "@claimStatusApproved": {
+    "description": "Insurance claim status: approved in full."
   },
-  "navHistory": "History",
+  "@claimStatusApprovedPartial": {
+    "description": "Insurance claim status: approved for less than was claimed."
+  },
+  "@claimStatusCancelled": {
+    "description": "Insurance claim status: withdrawn or cancelled."
+  },
+  "@claimStatusInReview": {
+    "description": "Insurance claim status: being assessed."
+  },
+  "@claimStatusNeedsAction": {
+    "description": "Insurance claim status: the claims team is waiting on the shipper for more information."
+  },
+  "@claimStatusRejected": {
+    "description": "Insurance claim status: denied."
+  },
+  "@claimStatusSubmitted": {
+    "description": "Insurance claim status: filed, not yet reviewed."
+  },
+  "@createdLabel": {
+    "description": "When the label was bought, on a tracker row, abbreviated to fit beside the estimated delivery date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailClaim": {
+    "description": "Title of the claim detail page."
+  },
+  "@detailEstimatedDelivery": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@detailHistoryHeading": {
+    "description": "Heading above the scan events of one shipment."
+  },
+  "@detailInsurancePolicy": {
+    "description": "Title of the insurance policy detail page."
+  },
+  "@detailNothingFurther": {
+    "description": "Shown when a record carries no fields worth listing."
+  },
+  "@detailPickup": {
+    "description": "Title of the scheduled pickup detail page."
+  },
+  "@detailRefund": {
+    "description": "Title of the screen showing one refund request in full."
+  },
+  "@detailShipment": {
+    "description": "Title of the shipment detail page, opened from History."
+  },
+  "@detailSignedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorRequestFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@etaLabel": {
+    "description": "Estimated delivery date on a tracker row, abbreviated to fit.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@fieldAmount": {
+    "description": "Field label: an insured or claimed amount of money."
+  },
+  "@fieldCarrier": {
+    "description": "Field label: the carrier brand, e.g. USPS. The value is never translated."
+  },
+  "@fieldCarrierHint": {
+    "description": "USPS is a carrier name and stays in English."
+  },
+  "@fieldCost": {
+    "description": "Field label: what a shipment cost to buy."
+  },
+  "@fieldCreated": {
+    "description": "Field label: when the record was created."
+  },
+  "@fieldLastUpdated": {
+    "description": "Field label: when the shipment record last changed. Shown beside a refund state because EasyPost keeps no date for the refund itself; never label this as the refund date, since any change moves it."
+  },
+  "@fieldPickupWindow": {
+    "description": "Field label: the time window a carrier will collect within."
+  },
+  "@fieldProvider": {
+    "description": "Field label: the insurance provider."
+  },
+  "@fieldReference": {
+    "description": "Field label: the user's own reference for a pickup."
+  },
+  "@fieldRefundStatus": {
+    "description": "Field label for how far a refund request has got. Sits beside the parcel’s own status, which is a different thing, so keep the two distinguishable."
+  },
+  "@fieldService": {
+    "description": "Field label: the carrier's service level."
+  },
+  "@fieldStatus": {
+    "description": "Field label: the status of a shipment, claim or pickup."
+  },
+  "@htsCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@htsRateGeneral": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "@htsRateOther": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "@htsRateSpecial": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "@htsUnavailable": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@insuranceAmountRange": {
+    "description": "EasyPost caps declared insurance at 5,000 US dollars and always reads the amount as USD, so the currency is not localised."
+  },
+  "@insuranceStatusCancelled": {
+    "description": "Insurance policy status: the policy was cancelled."
+  },
+  "@insuranceStatusFailed": {
+    "description": "Insurance policy status: the purchase did not go through."
+  },
+  "@insuranceStatusNew": {
+    "description": "Insurance policy status: created, not yet processed."
+  },
+  "@insuranceStatusPending": {
+    "description": "Insurance policy status: waiting to be purchased, usually for the parcel to be tracked."
+  },
+  "@insuranceStatusPurchased": {
+    "description": "Insurance policy status: cover is in force."
+  },
   "@navHistory": {
     "description": "Sidebar section: past shipments."
   },
-  "navInsurance": "Insurance",
-  "navClaims": "Claims",
-  "navPickups": "Pickups",
-  "navReports": "Reports",
-  "navHts": "HTS Lookup",
   "@navHts": {
     "description": "Harmonized Tariff Schedule lookup. HTS stays as the acronym."
   },
-  "navSectionManage": "Track & manage",
-  "navSectionTools": "Tools",
-  "drawerUnpair": "Unpair this device",
-  "statusPreTransit": "Pre-transit",
+  "@navManifests": {
+    "description": "Sidebar section: Royal Mail manifests (ScanForms)."
+  },
+  "@navRefunds": {
+    "description": "Navigation label for the section listing refund requests on bought labels."
+  },
+  "@navTracking": {
+    "description": "Sidebar section: the list of tracked shipments."
+  },
+  "@pairingLostAction": {
+    "description": "Button that unpairs the phone and opens the pairing scanner."
+  },
+  "@pairingLostBody": {
+    "description": "Explanation under pairingLostTitle."
+  },
+  "@pairingLostTitle": {
+    "description": "Heading of the screen shown when the server refuses this phone's pairing (revoked, or no longer matching the desktop)."
+  },
+  "@pickupCancelBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@pickupCancelDone": {
+    "description": "Confirmation after a pickup was cancelled."
+  },
+  "@pickupStatusCanceled": {
+    "description": "Pickup status: the collection was cancelled."
+  },
+  "@pickupStatusScheduled": {
+    "description": "Pickup status: a carrier collection is booked."
+  },
+  "@refundStatusRefunded": {
+    "description": "Refund state: the carrier agreed and credited the label."
+  },
+  "@refundStatusRejected": {
+    "description": "Refund state: the carrier refused, usually because the label was used."
+  },
+  "@refundStatusSubmitted": {
+    "description": "Refund state: asked for, and the carrier has not answered yet."
+  },
+  "@refundsEmpty": {
+    "description": "Shown when no label in the account has had a refund requested."
+  },
+  "@reportsCarrierShipments": {
+    "description": "Subtitle under a carrier in the Reports breakdown. Written as a label and a number rather than a counted noun, so no locale needs a plural rule for it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reportsRefundsPending": {
+    "description": "Reports card: the value of labels with a refund requested but not yet settled. Still counted in total spend."
+  },
+  "@searchHint": {
+    "description": "Placeholder in the search bar shown on list screens."
+  },
+  "@searchNoResults": {
+    "description": "Shown when a search query filters out every item in a list."
+  },
   "@statusPreTransit": {
     "description": "EasyPost tracker status. Statuses are prose and translate; carrier names never do."
   },
-  "statusInTransit": "In transit",
-  "statusOutForDelivery": "Out for delivery",
-  "statusDelivered": "Delivered",
-  "statusAvailableForPickup": "Available for pickup",
-  "statusReturnToSender": "Return to sender",
-  "statusFailure": "Failed",
-  "statusCancelled": "Cancelled",
-  "statusError": "Error",
-  "statusUnknown": "Unknown",
-  "carrierUnknown": "Unknown carrier",
-  "carrierUnknownShort": "Unknown",
-  "sortTooltip": "Sort",
-  "sortByStatus": "Sort by status",
-  "sortByCarrier": "Sort by carrier",
-  "sortByCode": "Sort by tracking code",
-  "sortByUpdated": "Sort by recently updated",
-  "filterTooltip": "Filter",
-  "filterHideDelivered": "Hide delivered",
-  "filterStatusHeading": "Status",
-  "filterCarrierHeading": "Carrier",
-  "filterReset": "Reset filters",
-  "trackersEmpty": "No shipments are being tracked yet.",
-  "trackersShowing": "Showing {shown} of {total}",
   "@trackersShowing": {
     "description": "Count line above a filtered tracker list.",
     "placeholders": {
@@ -61,360 +254,175 @@
       }
     }
   },
-  "trackersNoMatch": "Nothing matches the current filters.",
-  "etaLabel": "ETA {date}",
-  "@etaLabel": {
-    "description": "Estimated delivery date on a tracker row, abbreviated to fit.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "createdLabel": "Created {date}",
-  "@createdLabel": {
-    "description": "When the label was bought, on a tracker row, abbreviated to fit beside the estimated delivery date.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "detailEstimatedDelivery": "Estimated delivery {date}",
-  "@detailEstimatedDelivery": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "detailSignedBy": "Signed by {name}",
-  "@detailSignedBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "detailHistoryHeading": "History",
-  "@detailHistoryHeading": {
-    "description": "Heading above the scan events of one shipment."
-  },
-  "detailNoScanHistory": "No scan history yet.",
-  "detailMapUnavailable": "Map unavailable for these locations.",
-  "historyEmpty": "No shipments yet.",
-  "insuranceEmpty": "No insurance policies yet.",
-  "insuranceBuy": "Buy insurance",
-  "insuranceAmountRange": "Insured amount must be between $0.01 and $5,000 USD.",
-  "@insuranceAmountRange": {
-    "description": "EasyPost caps declared insurance at 5,000 US dollars and always reads the amount as USD, so the currency is not localised."
-  },
-  "insuranceNotEnabled": "This EasyPost account is not enabled for standalone insurance. Ask EasyPost support to enable it, or add insurance when buying the label instead.",
-  "insuranceFromAddress": "From address",
-  "insuranceToAddress": "To address",
-  "fieldTrackingCode": "Tracking code",
-  "fieldCarrierHint": "Carrier (e.g. USPS)",
-  "@fieldCarrierHint": {
-    "description": "USPS is a carrier name and stays in English."
-  },
-  "fieldInsuredAmount": "Insured amount (USD)",
-  "fieldName": "Name",
-  "fieldStreet": "Street",
-  "fieldCity": "City",
-  "fieldStateRegion": "State / region",
-  "fieldPostcode": "Postcode",
-  "fieldCountryIso": "Country (ISO, e.g. US)",
-  "fieldType": "Type",
-  "fieldAmountUsd": "Amount (USD)",
-  "fieldContactEmail": "Contact email",
-  "fieldDescription": "Description",
-  "validationRequired": "Required",
-  "validationEnterAmount": "Enter an amount",
-  "validationEnterEmail": "Enter an email",
-  "validationDescribeIssue": "Describe the issue",
-  "claimsEmpty": "No claims filed yet.",
-  "claimsFile": "File a claim",
-  "claimSubmit": "File claim",
-  "claimTypeDamage": "Damage",
-  "claimTypeTheft": "Theft",
-  "claimTypeLoss": "Loss",
-  "claimAttachmentNote": "Damage and theft claims need a supporting photo or invoice. File those on the desktop app, where documents can be attached.",
-  "claimAttachmentSnack": "Damage and theft claims need a supporting photo or invoice, which has to be attached on the desktop app. A loss claim can be filed here.",
-  "pickupsEmpty": "No pickups scheduled yet.",
-  "pickupCancelTitle": "Cancel pickup?",
-  "pickupCancelBody": "Cancel pickup {id}? This cannot be undone.",
-  "@pickupCancelBody": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "pickupKeep": "Keep",
-  "pickupCancelConfirm": "Cancel pickup",
-  "actionCancel": "Cancel",
-  "reportsShipments": "Shipments",
-  "reportsTotalSpend": "Total spend",
-  "reportsByCarrier": "By carrier",
-  "reportsEmpty": "No purchased shipments to report yet.",
-  "reportsCarrierShipments": "Shipments: {count}",
-  "@reportsCarrierShipments": {
-    "description": "Subtitle under a carrier in the Reports breakdown. Written as a label and a number rather than a counted noun, so no locale needs a plural rule for it.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "htsSearchLabel": "Search tariff codes",
-  "htsSearchHint": "e.g. copper wire",
-  "htsSearchButton": "Search",
-  "htsDisclaimer": "Reference lookup from the U.S. International Trade Commission. Correct classification remains the shipper’s responsibility.",
-  "htsPrompt": "Search for a tariff code above.",
-  "htsNoResults": "No matching tariff codes.",
-  "htsRateGeneral": "General {rate}",
-  "@htsRateGeneral": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "htsRateSpecial": "Special {rate}",
-  "@htsRateSpecial": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "htsRateOther": "Other {rate}",
-  "@htsRateOther": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "htsCopyTooltip": "Copy code",
-  "htsCopied": "Copied {code}",
-  "@htsCopied": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
-  "htsUnavailable": "The tariff service is unavailable (error {code}). Please try again.",
-  "@htsUnavailable": {
-    "placeholders": {
-      "code": {
-        "type": "int"
-      }
-    }
-  },
-  "pairTitle": "Pair with desktop",
-  "pairInstructions": "Open Easy-Post Desktop, choose “Pair mobile app”, and scan the QR code shown there.",
-  "pairEnterReviewCode": "Enter review code instead",
-  "pairReviewDialogTitle": "Enter review code",
-  "pairReviewCodeHint": "Review code",
-  "pairAction": "Pair",
-  "errorPairingCodeInvalid": "That pairing code is invalid or has expired. Generate a fresh one on the desktop.",
-  "errorReviewCodeRejected": "That review code was not accepted.",
-  "errorUnexpectedPairingResponse": "Unexpected response from the pairing service.",
-  "errorNotPaired": "This device is no longer paired. Pair again from the desktop.",
-  "errorNotPairedShort": "This device is no longer paired.",
-  "errorForbidden": "That action is not permitted from the app.",
-  "errorRequestFailed": "Request failed (error {code}).",
-  "@errorRequestFailed": {
-    "placeholders": {
-      "code": {
-        "type": "int"
-      }
-    }
-  },
-  "detailShipment": "Shipment",
-  "@detailShipment": {
-    "description": "Title of the shipment detail page, opened from History."
-  },
-  "detailInsurancePolicy": "Insurance policy",
-  "@detailInsurancePolicy": {
-    "description": "Title of the insurance policy detail page."
-  },
-  "detailClaim": "Claim",
-  "@detailClaim": {
-    "description": "Title of the claim detail page."
-  },
-  "detailPickup": "Pickup",
-  "@detailPickup": {
-    "description": "Title of the scheduled pickup detail page."
-  },
-  "fieldCarrier": "Carrier",
-  "@fieldCarrier": {
-    "description": "Field label: the carrier brand, e.g. USPS. The value is never translated."
-  },
-  "fieldService": "Service",
-  "@fieldService": {
-    "description": "Field label: the carrier's service level."
-  },
-  "fieldStatus": "Status",
-  "@fieldStatus": {
-    "description": "Field label: the status of a shipment, claim or pickup."
-  },
-  "fieldCreated": "Created",
-  "@fieldCreated": {
-    "description": "Field label: when the record was created."
-  },
-  "fieldLastUpdated": "Last updated",
-  "@fieldLastUpdated": {
-    "description": "Field label: when the shipment record last changed. Shown beside a refund state because EasyPost keeps no date for the refund itself; never label this as the refund date, since any change moves it."
-  },
-  "fieldAmount": "Amount",
-  "@fieldAmount": {
-    "description": "Field label: an insured or claimed amount of money."
-  },
-  "fieldProvider": "Provider",
-  "@fieldProvider": {
-    "description": "Field label: the insurance provider."
-  },
-  "fieldReference": "Reference",
-  "@fieldReference": {
-    "description": "Field label: the user's own reference for a pickup."
-  },
-  "fieldPickupWindow": "Pickup window",
-  "@fieldPickupWindow": {
-    "description": "Field label: the time window a carrier will collect within."
-  },
-  "fieldCost": "Cost",
-  "@fieldCost": {
-    "description": "Field label: what a shipment cost to buy."
-  },
-  "detailNothingFurther": "No further details.",
-  "@detailNothingFurther": {
-    "description": "Shown when a record carries no fields worth listing."
-  },
-  "navRefunds": "Refunds",
-  "@navRefunds": {
-    "description": "Navigation label for the section listing refund requests on bought labels."
-  },
-  "refundsEmpty": "No refunds have been requested yet.",
-  "@refundsEmpty": {
-    "description": "Shown when no label in the account has had a refund requested."
-  },
-  "detailRefund": "Refund request",
-  "@detailRefund": {
-    "description": "Title of the screen showing one refund request in full."
-  },
-  "fieldRefundStatus": "Refund",
-  "@fieldRefundStatus": {
-    "description": "Field label for how far a refund request has got. Sits beside the parcel’s own status, which is a different thing, so keep the two distinguishable."
-  },
-  "refundStatusSubmitted": "Submitted",
-  "@refundStatusSubmitted": {
-    "description": "Refund state: asked for, and the carrier has not answered yet."
-  },
-  "refundStatusRefunded": "Refunded",
-  "@refundStatusRefunded": {
-    "description": "Refund state: the carrier agreed and credited the label."
-  },
-  "refundStatusRejected": "Rejected",
-  "@refundStatusRejected": {
-    "description": "Refund state: the carrier refused, usually because the label was used."
-  },
-  "unpairRevokeQueued": "Unpaired. The server could not be reached, so this phone’s access will be revoked as soon as it is back online.",
   "@unpairRevokeQueued": {
     "description": "Shown after unpairing while offline. The phone is already unpaired on the device; the server will be told to revoke its access on a later launch or return to the app."
   },
-  "pairingLostTitle": "This phone is no longer paired",
-  "@pairingLostTitle": {
-    "description": "Heading of the screen shown when the server refuses this phone's pairing (revoked, or no longer matching the desktop)."
-  },
-  "pairingLostBody": "Its access was revoked or no longer matches the desktop. Pair it again to see your shipments.",
-  "@pairingLostBody": {
-    "description": "Explanation under pairingLostTitle."
-  },
-  "pairingLostAction": "Pair again",
-  "@pairingLostAction": {
-    "description": "Button that unpairs the phone and opens the pairing scanner."
-  },
-  "pickupStatusScheduled": "Scheduled",
-  "@pickupStatusScheduled": {
-    "description": "Pickup status: a carrier collection is booked."
-  },
-  "pickupStatusCanceled": "Cancelled",
-  "@pickupStatusCanceled": {
-    "description": "Pickup status: the collection was cancelled."
-  },
-  "insuranceStatusNew": "New",
-  "@insuranceStatusNew": {
-    "description": "Insurance policy status: created, not yet processed."
-  },
-  "insuranceStatusPending": "Pending",
-  "@insuranceStatusPending": {
-    "description": "Insurance policy status: waiting to be purchased, usually for the parcel to be tracked."
-  },
-  "insuranceStatusPurchased": "Purchased",
-  "@insuranceStatusPurchased": {
-    "description": "Insurance policy status: cover is in force."
-  },
-  "insuranceStatusFailed": "Failed",
-  "@insuranceStatusFailed": {
-    "description": "Insurance policy status: the purchase did not go through."
-  },
-  "insuranceStatusCancelled": "Cancelled",
-  "@insuranceStatusCancelled": {
-    "description": "Insurance policy status: the policy was cancelled."
-  },
-  "claimStatusSubmitted": "Submitted",
-  "@claimStatusSubmitted": {
-    "description": "Insurance claim status: filed, not yet reviewed."
-  },
-  "claimStatusInReview": "In review",
-  "@claimStatusInReview": {
-    "description": "Insurance claim status: being assessed."
-  },
+  "actionCancel": "Cancel",
+  "appTitle": "Easy-Post Mobile Companion",
+  "carrierUnknown": "Unknown carrier",
+  "carrierUnknownShort": "Unknown",
+  "claimAttachmentNote": "Damage and theft claims need a supporting photo or invoice. File those on the desktop app, where documents can be attached.",
+  "claimAttachmentSnack": "Damage and theft claims need a supporting photo or invoice, which has to be attached on the desktop app. A loss claim can be filed here.",
   "claimStatusApproved": "Approved",
-  "@claimStatusApproved": {
-    "description": "Insurance claim status: approved in full."
-  },
   "claimStatusApprovedPartial": "Partly approved",
-  "@claimStatusApprovedPartial": {
-    "description": "Insurance claim status: approved for less than was claimed."
-  },
-  "claimStatusRejected": "Rejected",
-  "@claimStatusRejected": {
-    "description": "Insurance claim status: denied."
-  },
   "claimStatusCancelled": "Cancelled",
-  "@claimStatusCancelled": {
-    "description": "Insurance claim status: withdrawn or cancelled."
-  },
+  "claimStatusInReview": "In review",
   "claimStatusNeedsAction": "Action needed",
-  "@claimStatusNeedsAction": {
-    "description": "Insurance claim status: the claims team is waiting on the shipper for more information."
-  },
-  "pickupCancelDone": "Pickup cancelled.",
-  "@pickupCancelDone": {
-    "description": "Confirmation after a pickup was cancelled."
-  },
-  "reportsRefundsPending": "Refunds pending",
-  "@reportsRefundsPending": {
-    "description": "Reports card: the value of labels with a refund requested but not yet settled. Still counted in total spend."
-  },
-  "navManifests": "Manifests",
-  "@navManifests": {
-    "description": "Sidebar section: Royal Mail manifests (ScanForms)."
-  },
-  "manifestsEmpty": "No manifests yet.",
-  "manifestShipmentSingular": "shipment",
-  "manifestShipmentPlural": "shipments",
-  "manifestStatusCreated": "Created",
-  "manifestStatusCreating": "Creating…",
-  "manifestStatusFailed": "Failed",
+  "claimStatusRejected": "Rejected",
+  "claimStatusSubmitted": "Submitted",
+  "claimSubmit": "File claim",
+  "claimTypeDamage": "Damage",
+  "claimTypeLoss": "Loss",
+  "claimTypeTheft": "Theft",
+  "claimsEmpty": "No claims filed yet.",
+  "claimsFile": "File a claim",
+  "createdLabel": "Created {date}",
+  "detailClaim": "Claim",
+  "detailEstimatedDelivery": "Estimated delivery {date}",
+  "detailHistoryHeading": "History",
+  "detailInsurancePolicy": "Insurance policy",
+  "detailManifest": "Manifest",
+  "detailMapUnavailable": "Map unavailable for these locations.",
+  "detailNoScanHistory": "No scan history yet.",
+  "detailNothingFurther": "No further details.",
+  "detailPickup": "Pickup",
+  "detailRefund": "Refund request",
+  "detailShipment": "Shipment",
+  "detailSignedBy": "Signed by {name}",
+  "drawerUnpair": "Unpair this device",
+  "errorForbidden": "That action is not permitted from the app.",
+  "errorNotPaired": "This device is no longer paired. Pair again from the desktop.",
+  "errorNotPairedShort": "This device is no longer paired.",
+  "errorPairingCodeInvalid": "That pairing code is invalid or has expired. Generate a fresh one on the desktop.",
+  "errorRequestFailed": "Request failed (error {code}).",
+  "errorReviewCodeRejected": "That review code was not accepted.",
+  "errorUnexpectedPairingResponse": "Unexpected response from the pairing service.",
+  "etaLabel": "ETA {date}",
+  "fieldAmount": "Amount",
+  "fieldAmountUsd": "Amount (USD)",
+  "fieldCarrier": "Carrier",
+  "fieldCarrierHint": "Carrier (e.g. USPS)",
+  "fieldCity": "City",
+  "fieldContactEmail": "Contact email",
+  "fieldCost": "Cost",
+  "fieldCountryIso": "Country (ISO, e.g. US)",
+  "fieldCreated": "Created",
+  "fieldDescription": "Description",
+  "fieldInsuredAmount": "Insured amount (USD)",
+  "fieldLastUpdated": "Last updated",
+  "fieldName": "Name",
+  "fieldPickupWindow": "Pickup window",
+  "fieldPostcode": "Postcode",
+  "fieldProvider": "Provider",
+  "fieldReference": "Reference",
+  "fieldRefundStatus": "Refund",
+  "fieldService": "Service",
+  "fieldStateRegion": "State / region",
+  "fieldStatus": "Status",
+  "fieldStreet": "Street",
+  "fieldTrackingCode": "Tracking code",
+  "fieldType": "Type",
+  "filterCarrierHeading": "Carrier",
+  "filterHideDelivered": "Hide delivered",
+  "filterReset": "Reset filters",
+  "filterStatusHeading": "Status",
+  "filterTooltip": "Filter",
+  "historyEmpty": "No shipments yet.",
+  "htsCopied": "Copied {code}",
+  "htsCopyTooltip": "Copy code",
+  "htsDisclaimer": "Reference lookup from the U.S. International Trade Commission. Correct classification remains the shipper’s responsibility.",
+  "htsNoResults": "No matching tariff codes.",
+  "htsPrompt": "Search for a tariff code above.",
+  "htsRateGeneral": "General {rate}",
+  "htsRateOther": "Other {rate}",
+  "htsRateSpecial": "Special {rate}",
+  "htsSearchButton": "Search",
+  "htsSearchHint": "e.g. copper wire",
+  "htsSearchLabel": "Search tariff codes",
+  "htsUnavailable": "The tariff service is unavailable (error {code}). Please try again.",
+  "insuranceAmountRange": "Insured amount must be between $0.01 and $5,000 USD.",
+  "insuranceBuy": "Buy insurance",
+  "insuranceEmpty": "No insurance policies yet.",
+  "insuranceFromAddress": "From address",
+  "insuranceNotEnabled": "This EasyPost account is not enabled for standalone insurance. Ask EasyPost support to enable it, or add insurance when buying the label instead.",
+  "insuranceStatusCancelled": "Cancelled",
+  "insuranceStatusFailed": "Failed",
+  "insuranceStatusNew": "New",
+  "insuranceStatusPending": "Pending",
+  "insuranceStatusPurchased": "Purchased",
+  "insuranceToAddress": "To address",
   "manifestBarcodeHeading": "Scan at collection",
   "manifestBarcodeTip": "Show this barcode to the pickup driver so they can scan it.",
   "manifestFieldAddress": "Origin address",
-  "manifestTrackingCodesHeading": "Tracking codes",
   "manifestNoTrackingCodes": "No tracking codes",
-  "detailManifest": "Manifest"
+  "manifestShipmentPlural": "shipments",
+  "manifestShipmentSingular": "shipment",
+  "manifestStatusCreated": "Created",
+  "manifestStatusCreating": "Creating…",
+  "manifestStatusFailed": "Failed",
+  "manifestTrackingCodesHeading": "Tracking codes",
+  "manifestsEmpty": "No manifests yet.",
+  "navClaims": "Claims",
+  "navHistory": "History",
+  "navHts": "HTS Lookup",
+  "navInsurance": "Insurance",
+  "navManifests": "Manifests",
+  "navPickups": "Pickups",
+  "navRefunds": "Refunds",
+  "navReports": "Reports",
+  "navSectionManage": "Track & manage",
+  "navSectionTools": "Tools",
+  "navTracking": "Tracking",
+  "pairAction": "Pair",
+  "pairEnterReviewCode": "Enter review code instead",
+  "pairInstructions": "Open Easy-Post Desktop, choose “Pair mobile app”, and scan the QR code shown there.",
+  "pairReviewCodeHint": "Review code",
+  "pairReviewDialogTitle": "Enter review code",
+  "pairTitle": "Pair with desktop",
+  "pairingLostAction": "Pair again",
+  "pairingLostBody": "Its access was revoked or no longer matches the desktop. Pair it again to see your shipments.",
+  "pairingLostTitle": "This phone is no longer paired",
+  "pickupCancelBody": "Cancel pickup {id}? This cannot be undone.",
+  "pickupCancelConfirm": "Cancel pickup",
+  "pickupCancelDone": "Pickup cancelled.",
+  "pickupCancelTitle": "Cancel pickup?",
+  "pickupKeep": "Keep",
+  "pickupStatusCanceled": "Cancelled",
+  "pickupStatusScheduled": "Scheduled",
+  "pickupsEmpty": "No pickups scheduled yet.",
+  "refundStatusRefunded": "Refunded",
+  "refundStatusRejected": "Rejected",
+  "refundStatusSubmitted": "Submitted",
+  "refundsEmpty": "No refunds have been requested yet.",
+  "reportsByCarrier": "By carrier",
+  "reportsCarrierShipments": "Shipments: {count}",
+  "reportsEmpty": "No purchased shipments to report yet.",
+  "reportsRefundsPending": "Refunds pending",
+  "reportsShipments": "Shipments",
+  "reportsTotalSpend": "Total spend",
+  "searchHint": "Search",
+  "searchNoResults": "No results match your search.",
+  "sortByCarrier": "Sort by carrier",
+  "sortByCode": "Sort by tracking code",
+  "sortByStatus": "Sort by status",
+  "sortByUpdated": "Sort by recently updated",
+  "sortTooltip": "Sort",
+  "statusAvailableForPickup": "Available for pickup",
+  "statusCancelled": "Cancelled",
+  "statusDelivered": "Delivered",
+  "statusError": "Error",
+  "statusFailure": "Failed",
+  "statusInTransit": "In transit",
+  "statusOutForDelivery": "Out for delivery",
+  "statusPreTransit": "Pre-transit",
+  "statusReturnToSender": "Return to sender",
+  "statusUnknown": "Unknown",
+  "trackersEmpty": "No shipments are being tracked yet.",
+  "trackersNoMatch": "Nothing matches the current filters.",
+  "trackersShowing": "Showing {shown} of {total}",
+  "unpairRevokeQueued": "Unpaired. The server could not be reached, so this phone’s access will be revoked as soon as it is back online.",
+  "validationDescribeIssue": "Describe the issue",
+  "validationEnterAmount": "Enter an amount",
+  "validationEnterEmail": "Enter an email",
+  "validationRequired": "Required"
 }

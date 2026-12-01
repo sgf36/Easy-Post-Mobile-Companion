@@ -23,11 +23,19 @@ class ManifestsScreen extends StatefulWidget {
 class _ManifestsScreenState extends State<ManifestsScreen> {
   ProxyClient get _proxy => widget.proxy;
   late Future<List<Map<String, dynamic>>> _future;
+  String _searchQuery = '';
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _future = _proxy.getScanForms(widget.creds);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -36,44 +44,90 @@ class _ManifestsScreenState extends State<ManifestsScreen> {
     await f.catchError((_) => <Map<String, dynamic>>[]);
   }
 
+  bool _matchesSearch(Map<String, dynamic> m) {
+    final q = _searchQuery.toLowerCase();
+    final addr = formatAddress(m['address']).toLowerCase();
+    if (addr.contains(q)) return true;
+    final codes = _trackingCodes(m);
+    if (codes.any((c) => c.toLowerCase().contains(q))) return true;
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(t.navManifests)),
       drawer: NavDrawer(nav: widget.nav),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder<List<Map<String, dynamic>>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snap.hasError) {
-              return ListView(children: [
-                Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(describeError(t, snap.error),
-                        textAlign: TextAlign.center)),
-              ]);
-            }
-            final items = snap.data ?? const [];
-            if (items.isEmpty) {
-              return ListView(children: [
-                Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(t.manifestsEmpty,
-                        textAlign: TextAlign.center)),
-              ]);
-            }
-            return ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) => _tile(context, items[i]),
-            );
-          },
-        ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: t.searchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onChanged: (q) => setState(() => _searchQuery = q),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: _future,
+                builder: (context, snap) {
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snap.hasError) {
+                    return ListView(children: [
+                      Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(describeError(t, snap.error),
+                              textAlign: TextAlign.center)),
+                    ]);
+                  }
+                  final items = snap.data ?? const [];
+                  if (items.isEmpty) {
+                    return ListView(children: [
+                      Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(t.manifestsEmpty,
+                              textAlign: TextAlign.center)),
+                    ]);
+                  }
+                  final filtered = _searchQuery.isEmpty ? items : items.where(_matchesSearch).toList();
+                  if (filtered.isEmpty) {
+                    return ListView(children: [
+                      Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(t.searchNoResults,
+                              textAlign: TextAlign.center)),
+                    ]);
+                  }
+                  return ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, i) => _tile(context, filtered[i]),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

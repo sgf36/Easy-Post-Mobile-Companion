@@ -108,6 +108,11 @@ class _HomeShellState extends State<HomeShell> {
           title: t.navHistory,
           emptyText: t.historyEmpty,
           fetch: () => proxy.getShipments(c),
+          searchableText: (m) => [
+            (m['tracking_code'] ?? m['id'] ?? '').toString(),
+            (m['to_address']?['name'] ?? '').toString(),
+            formatPlace(m['to_address']),
+          ].join(' '),
           row: (m) {
             final place = formatPlace(m['to_address']);
             final name = (m['to_address']?['name'] ?? '').toString().trim();
