@@ -495,4 +495,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => '待退款';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

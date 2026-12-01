@@ -1065,6 +1065,19 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refunds pending'**
   String get reportsRefundsPending;
+
+  /// Placeholder in the search bar shown on list screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHint;
+
+  /// Shown when a search query filters out every item in a list.
+  ///
+  /// In en, this message translates to:
+  /// **'No results match your search.'**
+  String get searchNoResults;
+
 }
 
 class _AppLocalizationsDelegate

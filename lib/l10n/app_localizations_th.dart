@@ -504,4 +504,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'รอการคืนเงิน';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

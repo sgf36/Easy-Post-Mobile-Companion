@@ -506,4 +506,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'Reembolsos pendientes';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

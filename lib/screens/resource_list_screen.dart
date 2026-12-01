@@ -42,6 +42,10 @@ class ResourceListScreen extends StatefulWidget {
   /// is what every list here used to be.
   final Widget Function(Map<String, dynamic>)? detail;
 
+  /// Extracts searchable text from a raw record. When non-null a search field
+  /// appears above the list and the user can filter by typing into it.
+  final String Function(Map<String, dynamic>)? searchableText;
+
   const ResourceListScreen({
     super.key,
     required this.nav,
@@ -50,6 +54,7 @@ class ResourceListScreen extends StatefulWidget {
     required this.fetch,
     required this.row,
     this.detail,
+    this.searchableText,
   });
 
   @override
@@ -87,11 +92,19 @@ Widget? _trailing(ResourceRow r, {required bool showChevron}) {
 
 class _ResourceListScreenState extends State<ResourceListScreen> {
   late Future<List<Map<String, dynamic>>> _future;
+  String _searchQuery = '';
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _future = widget.fetch();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -104,51 +117,97 @@ class _ResourceListScreenState extends State<ResourceListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final list = RefreshIndicator(
+      onRefresh: _refresh,
+      child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _future,
+        builder: (context, snap) {
+          final t = AppLocalizations.of(context);
+          if (snap.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snap.hasError) {
+            return ListView(children: [
+              Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(describeError(t, snap.error),
+                      textAlign: TextAlign.center)),
+            ]);
+          }
+          final items = snap.data ?? const [];
+          if (items.isEmpty) {
+            return ListView(children: [
+              Padding(padding: const EdgeInsets.all(24), child: Text(widget.emptyText, textAlign: TextAlign.center)),
+            ]);
+          }
+          final filtered = _searchQuery.isEmpty || widget.searchableText == null
+              ? items
+              : items.where((m) => widget.searchableText!(m).toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+          if (filtered.isEmpty) {
+            return ListView(children: [
+              Padding(padding: const EdgeInsets.all(24), child: Text(t.searchNoResults, textAlign: TextAlign.center)),
+            ]);
+          }
+          return ListView.separated(
+            itemCount: filtered.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, i) {
+              final r = widget.row(filtered[i]);
+              final build = widget.detail;
+              return ListTile(
+                title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: r.subtitle.isEmpty ? null : Text(r.subtitle),
+                trailing: _trailing(r, showChevron: build != null),
+                onTap: build == null
+                    ? null
+                    : () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => build(filtered[i])),
+                        ),
+              );
+            },
+          );
+        },
+      ),
+    );
+
+    if (widget.searchableText == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        drawer: NavDrawer(nav: widget.nav),
+        body: list,
+      );
+    }
+
+    final t = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       drawer: NavDrawer(nav: widget.nav),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder<List<Map<String, dynamic>>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snap.hasError) {
-              return ListView(children: [
-                Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(describeError(AppLocalizations.of(context), snap.error),
-                        textAlign: TextAlign.center)),
-              ]);
-            }
-            final items = snap.data ?? const [];
-            if (items.isEmpty) {
-              return ListView(children: [
-                Padding(padding: const EdgeInsets.all(24), child: Text(widget.emptyText, textAlign: TextAlign.center)),
-              ]);
-            }
-            return ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final r = widget.row(items[i]);
-                final build = widget.detail;
-                return ListTile(
-                  title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: r.subtitle.isEmpty ? null : Text(r.subtitle),
-                  trailing: _trailing(r, showChevron: build != null),
-                  onTap: build == null
-                      ? null
-                      : () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => build(items[i])),
-                          ),
-                );
-              },
-            );
-          },
-        ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: t.searchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onChanged: (q) => setState(() => _searchQuery = q),
+            ),
+          ),
+          Expanded(child: list),
+        ],
       ),
     );
   }

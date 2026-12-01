@@ -500,4 +500,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => '返金待ち';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

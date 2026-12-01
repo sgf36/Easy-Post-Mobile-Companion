@@ -9,6 +9,7 @@ import '../theme.dart';
 import 'claims_screen.dart';
 import 'hts_screen.dart';
 import 'insurance_screen.dart';
+import 'manifests_screen.dart';
 import 'pickups_screen.dart';
 import 'refunds_screen.dart';
 import 'reports_screen.dart';
@@ -22,6 +23,7 @@ enum Section {
   history,
   insurance,
   claims,
+  manifests,
   pickups,
   refunds,
   reports,
@@ -34,6 +36,7 @@ extension SectionMeta on Section {
         Section.history => t.navHistory,
         Section.insurance => t.navInsurance,
         Section.claims => t.navClaims,
+        Section.manifests => t.navManifests,
         Section.pickups => t.navPickups,
         Section.refunds => t.navRefunds,
         Section.reports => t.navReports,
@@ -45,6 +48,7 @@ extension SectionMeta on Section {
         Section.history => Icons.history,
         Section.insurance => Icons.verified_user,
         Section.claims => Icons.gavel,
+        Section.manifests => Icons.list_alt,
         Section.pickups => Icons.event_available,
         Section.refunds => Icons.currency_exchange,
         Section.reports => Icons.bar_chart,
@@ -104,22 +108,26 @@ class _HomeShellState extends State<HomeShell> {
           title: t.navHistory,
           emptyText: t.historyEmpty,
           fetch: () => proxy.getShipments(c),
-          row: (m) => ResourceRow(
-            title: (m['tracking_code'] ?? m['id'] ?? '—').toString(),
-            // The same line Tracking prints for the same parcel, from the same
-            // function, so the two lists cannot come to disagree about it.
-            subtitle: formatPlace(m['to_address']),
-            // Through statusLabel, not raw. A shipment's status is the same
-            // vocabulary a tracker's is, so printing it verbatim here left
-            // History reading "delivered" beside a Tracking row reading
-            // "Livré" for the same parcel. Statuses translate; only the
-            // carrier brands do not.
-            trailing: statusText(t, m['status']),
-            // A refund's state, under the parcel's own. Kept apart rather than
-            // folded into one line: the two are different vocabularies, and a
-            // parcel is never "refunded".
-            trailingSecondary: refundStatusText(t, m['refund_status']),
-          ),
+          searchableText: (m) => [
+            (m['tracking_code'] ?? m['id'] ?? '').toString(),
+            (m['to_address']?['name'] ?? '').toString(),
+            formatPlace(m['to_address']),
+          ].join(' '),
+          row: (m) {
+            final place = formatPlace(m['to_address']);
+            final name = (m['to_address']?['name'] ?? '').toString().trim();
+            final subtitle = name.isNotEmpty && place.isNotEmpty
+                ? '$name · $place'
+                : name.isNotEmpty
+                    ? name
+                    : place;
+            return ResourceRow(
+              title: (m['tracking_code'] ?? m['id'] ?? '—').toString(),
+              subtitle: subtitle,
+              trailing: statusText(t, m['status']),
+              trailingSecondary: refundStatusText(t, m['refund_status']),
+            );
+          },
           detail: (m) {
             final rate = m['selected_rate'] as Map<String, dynamic>?;
             return ResourceDetailScreen(
@@ -155,6 +163,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
       Section.insurance => InsuranceScreen(nav: nav, creds: c, proxy: proxy),
       Section.claims => ClaimsScreen(nav: nav, creds: c, proxy: proxy),
+      Section.manifests => ManifestsScreen(nav: nav, creds: c, proxy: proxy),
       Section.pickups => PickupsScreen(nav: nav, creds: c, proxy: proxy),
       Section.refunds => RefundsScreen(nav: nav, creds: c, proxy: proxy),
       Section.reports => ReportsScreen(nav: nav, creds: c, proxy: proxy),
@@ -206,6 +215,7 @@ class NavDrawer extends StatelessWidget {
                     Section.history,
                     Section.insurance,
                     Section.claims,
+                    Section.manifests,
                     Section.pickups,
                     Section.refunds,
                   ])

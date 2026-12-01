@@ -505,4 +505,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'Oczekujące zwroty';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

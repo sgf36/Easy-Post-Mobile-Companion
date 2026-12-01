@@ -505,4 +505,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get reportsRefundsPending => 'Väntande återbetalningar';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNoResults => 'No results match your search.';
+
 }

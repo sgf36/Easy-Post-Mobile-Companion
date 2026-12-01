@@ -23,11 +23,19 @@ class InsuranceScreen extends StatefulWidget {
 class _InsuranceScreenState extends State<InsuranceScreen> {
   ProxyClient get _proxy => widget.proxy;
   late Future<List<Map<String, dynamic>>> _future;
+  String _searchQuery = '';
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _future = _proxy.getInsurances(widget.creds);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -36,6 +44,15 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       _future = f;
     });
     await f.catchError((_) => <Map<String, dynamic>>[]);
+  }
+
+  bool _matchesSearch(Map<String, dynamic> m) {
+    final q = _searchQuery.toLowerCase();
+    final code = (m['tracking_code'] ?? m['id'] ?? '').toString().toLowerCase();
+    if (code.contains(q)) return true;
+    final provider = (m['provider'] ?? m['carrier'] ?? '').toString().toLowerCase();
+    if (provider.contains(q)) return true;
+    return false;
   }
 
   @override
@@ -51,26 +68,55 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
       // therefore read-only — it shows cover bought on the desktop application,
       // and nothing here can create a policy. Do not reintroduce a purchase
       // action without the organization enrolment in place first.
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder<List<Map<String, dynamic>>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snap.hasError) {
-              return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(describeError(t, snap.error), textAlign: TextAlign.center))]);
-            }
-            final items = snap.data ?? const [];
-            if (items.isEmpty) {
-              return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(t.insuranceEmpty, textAlign: TextAlign.center))]);
-            }
-            return ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final m = items[i];
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: t.searchHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onChanged: (q) => setState(() => _searchQuery = q),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: _future,
+                builder: (context, snap) {
+                  if (snap.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snap.hasError) {
+                    return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(describeError(t, snap.error), textAlign: TextAlign.center))]);
+                  }
+                  final items = snap.data ?? const [];
+                  if (items.isEmpty) {
+                    return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(t.insuranceEmpty, textAlign: TextAlign.center))]);
+                  }
+                  final filtered = _searchQuery.isEmpty ? items : items.where(_matchesSearch).toList();
+                  if (filtered.isEmpty) {
+                    return ListView(children: [Padding(padding: const EdgeInsets.all(24), child: Text(t.searchNoResults, textAlign: TextAlign.center))]);
+                  }
+                  return ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, i) {
+                      final m = filtered[i];
                 final heading = (m['tracking_code'] ?? m['id'] ?? '—').toString();
                 return ListTile(
                   title: Text(heading, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -123,8 +169,11 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
                 );
               },
             );
-          },
-        ),
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
