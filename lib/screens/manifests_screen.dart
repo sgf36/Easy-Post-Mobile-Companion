@@ -69,7 +69,7 @@ class _ManifestsScreenState extends State<ManifestsScreen> {
             }
             return ListView.separated(
               itemCount: items.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
+              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) => _tile(context, items[i]),
             );
           },
@@ -80,7 +80,6 @@ class _ManifestsScreenState extends State<ManifestsScreen> {
 
   Widget _tile(BuildContext context, Map<String, dynamic> m) {
     final t = AppLocalizations.of(context);
-    final id = (m['id'] ?? '').toString();
     final status = (m['status'] ?? '').toString();
     final codes = _trackingCodes(m);
     final address = formatAddress(m['address']);
