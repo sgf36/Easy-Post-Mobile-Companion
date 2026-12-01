@@ -26,15 +26,69 @@ class Geocoder {
   /// whole trailing word, so a city legitimately ending in these letters is
   /// left alone.
   static final _depotSuffix = RegExp(
-    r'\s+(DO|MC|RDC|NDC|SC|DC|PFC|HUB|DEPOT|DELIVERY\s+OFFICE|MAIL\s+CENTRE|'
-    r'SORTING\s+CENTRE|DISTRIBUTION\s+CENTRE)$',
+    r'\s+('
+    // Royal Mail / Parcelforce
+    r'DO|MC|EO|RDC|NDC|SC|DC|PFC|HUB|DEPOT|HWDC|NRC|'
+    r'DELIVERY\s+OFFICE|MAIL\s+CENTRE|ENQUIRY\s+OFFICE|'
+    r'SORTING\s+CENTRE|DISTRIBUTION\s+CENTRE|PARCELFORCE\s+CENTRE|'
+    r'WORLDWIDE\s+DISTRIBUTION\s+CENTRE|NATIONAL\s+RETURNS\s+CENTRE|'
+    // USPS
+    r'P&DC|P&DF|S&DC|DISTRIBUTION\s+CENTER|'
+    r'PROCESSING\s+AND\s+DISTRIBUTION\s+CENTER|'
+    r'PROCESSING\s+AND\s+DISTRIBUTION\s+FACILITY|'
+    // Canada Post
+    r'LCD|RPO|STN|CMC'
+    r')$',
     caseSensitive: false,
   );
 
+  /// Bare depot codes that are not place names. EasyPost sometimes puts these
+  /// in the `state` field, and Nominatim reads them as a province or state
+  /// abbreviation. Covers Royal Mail, USPS, and Canada Post facility types.
+  static const bareDepotCodes = <String>{
+    // Royal Mail / Parcelforce
+    'DO', 'MC', 'EO', 'RDC', 'NDC', 'SC', 'DC', 'PFC', 'HUB', 'DEPOT',
+    'HWDC', 'NRC',
+    // USPS
+    'P&DC', 'P&DF', 'S&DC',
+    // Canada Post
+    'LCD', 'RPO', 'STN', 'CMC',
+  };
+
+  /// Depot abbreviations expanded to their full names for POI-style lookups.
+  /// "South Midlands MC" searched as "South Midlands Mail Centre" can pin to
+  /// the actual Royal Mail facility rather than the centre of a region.
+  static const depotExpansions = <String, String>{
+    // Royal Mail / Parcelforce
+    'DO': 'Delivery Office',
+    'MC': 'Mail Centre',
+    'EO': 'Enquiry Office',
+    'RDC': 'Regional Distribution Centre',
+    'NDC': 'National Distribution Centre',
+    'SC': 'Sorting Centre',
+    'DC': 'Distribution Centre',
+    'PFC': 'Parcelforce Centre',
+    'HUB': 'Hub',
+    'DEPOT': 'Depot',
+    'HWDC': 'Worldwide Distribution Centre',
+    'NRC': 'National Returns Centre',
+    // USPS
+    'P&DC': 'Processing and Distribution Center',
+    'P&DF': 'Processing and Distribution Facility',
+    'S&DC': 'Sorting and Delivery Center',
+    // Canada Post
+    'LCD': 'Letter Carrier Depot',
+    'RPO': 'Retail Postal Outlet',
+    'STN': 'Station',
+    'CMC': 'Community Mail Centre',
+  };
+
   /// Strips depot suffixes, repeatedly — "Watford DO" and "Watford Mail Centre
-  /// DO" both reduce to "Watford".
+  /// DO" both reduce to "Watford". A bare depot code on its own ("MC") returns
+  /// empty, so it is excluded from the query rather than mistaken for a region.
   static String cleanPlace(String raw) {
     var s = raw.trim();
+    if (bareDepotCodes.contains(s.toUpperCase())) return '';
     for (var i = 0; i < 3; i++) {
       final next = s.replaceFirst(_depotSuffix, '').trim();
       if (next == s || next.isEmpty) break;
@@ -61,13 +115,38 @@ class Geocoder {
     // about where a parcel went.
     if (cc == null) return null;
 
-    final place = [city, state]
-        .where((p) => p != null && p.trim().isNotEmpty)
-        .map((p) => cleanPlace(p!))
+    final rawCity = (city ?? '').trim();
+    final rawState = (state ?? '').trim();
+    final stateUpper = rawState.toUpperCase();
+
+    // When the state field is a bare depot code, expand it and append to the
+    // city for a POI-style query: "LANGLEY" + "MC" → "LANGLEY Mail Centre".
+    // Nominatim can then match the actual Royal Mail facility rather than
+    // searching for a city in a state called "MC".
+    if (rawState.isNotEmpty && depotExpansions.containsKey(stateUpper)) {
+      final cleanCity = cleanPlace(rawCity);
+      final expansion = depotExpansions[stateUpper]!;
+      final poiQuery = cleanCity.isNotEmpty ? '$cleanCity $expansion' : '';
+      if (poiQuery.isNotEmpty) {
+        final result = await _query(poiQuery, cc);
+        if (result != null) return result;
+        // POI not in OSM — fall back to just the city name.
+        return _query(cleanCity, cc);
+      }
+      return null;
+    }
+
+    // Normal path: clean both parts, join, query once.
+    final place = [rawCity, rawState]
+        .where((p) => p.isNotEmpty)
+        .map((p) => cleanPlace(p))
         .where((p) => p.isNotEmpty)
         .join(', ');
     if (place.isEmpty) return null;
+    return _query(place, cc);
+  }
 
+  static Future<LatLng?> _query(String place, String cc) async {
     final key = '$place|$cc';
     if (_cache.containsKey(key)) return _cache[key];
 
@@ -85,9 +164,6 @@ class Geocoder {
         final list = jsonDecode(res.body) as List<dynamic>;
         if (list.isNotEmpty) {
           final m = list.first as Map<String, dynamic>;
-          // Check the answer came back in the country that was asked for.
-          // countrycodes should guarantee it, but the whole class of bug here
-          // was trusting the service to have understood the question.
           final got = (m['address'] as Map<String, dynamic>?)?['country_code']
               ?.toString()
               .toLowerCase();

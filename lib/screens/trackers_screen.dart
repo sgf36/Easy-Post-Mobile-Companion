@@ -310,15 +310,12 @@ class TrackerTile extends StatelessWidget {
     final ss = statusStyle(tracker.status);
     final cc = carrierColor(tracker.carrier);
     final place = formatPlace(shipment?['to_address']);
+    final recipient = (shipment?['to_address']?['name'] ?? '').toString().trim();
     final created = formatDateShort(
         DateTime.tryParse((shipment?['created_at'] ?? '').toString()), t.localeName);
     final refund = shipment == null ? '' : refundStateOf(shipment!);
     return ListTile(
-      // Only when there is a third line to show. Declared unconditionally, the
-      // tile reserves the height anyway, and a parcel added by tracking number
-      // — which has no recipient, no purchase date and no refund — sat above a
-      // gap the size of the line it does not have.
-      isThreeLine: place.isNotEmpty || created.isNotEmpty || refund.isNotEmpty,
+      isThreeLine: recipient.isNotEmpty || place.isNotEmpty || created.isNotEmpty || refund.isNotEmpty,
       leading: CircleAvatar(
         backgroundColor: cc,
         child: Icon(ss.icon, color: Colors.white, size: 22),
@@ -353,11 +350,13 @@ class TrackerTile extends StatelessWidget {
               ],
             ],
           ),
-          // A line of its own rather than a third item on the carrier's. That
-          // line is already sized to the last point for a long carrier beside a
-          // long ETA (see the badge note below), so a town appended to it would
-          // be the first thing ellipsised away.
-          if (place.isNotEmpty)
+          if (recipient.isNotEmpty)
+            Text(
+              place.isNotEmpty ? '$recipient · $place' : recipient,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          if (recipient.isEmpty && place.isNotEmpty)
             Text(place, maxLines: 1, overflow: TextOverflow.ellipsis),
           // When the label was bought — the only date on this row that has
           // already happened, since the line above it is an estimate — and

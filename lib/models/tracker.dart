@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/geocode.dart';
 
 /// A shipment tracker, parsed from the EasyPost tracker object.
 class Tracker {
@@ -171,8 +172,20 @@ class TrackEvent {
   }
 
   /// "HOUSTON, TX" style label, or null when no location is present.
+  ///
+  /// When the state field is a depot code, the city and expansion are merged
+  /// into a single facility name: "LANGLEY" + "MC" → "Langley Mail Centre".
   String? get locationLabel {
-    final parts = [city, state].where((p) => p != null && p.trim().isNotEmpty).map((p) => p!.trim());
+    final rawCity = (city ?? '').trim();
+    final rawState = (state ?? '').trim();
+    final stateUpper = rawState.toUpperCase();
+    if (Geocoder.depotExpansions.containsKey(stateUpper)) {
+      if (rawCity.isEmpty) return null;
+      final cleanCity = Geocoder.cleanPlace(rawCity);
+      if (cleanCity.isEmpty) return null;
+      return '$cleanCity ${Geocoder.depotExpansions[stateUpper]}';
+    }
+    final parts = [rawCity, rawState].where((p) => p.isNotEmpty);
     return parts.isEmpty ? null : parts.join(', ');
   }
 }

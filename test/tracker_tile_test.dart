@@ -46,7 +46,7 @@ void main() {
     'id': 'shp_1',
     'created_at': '2026-08-12T10:15:00Z',
     'refund_status': 'submitted',
-    'to_address': {'city': 'Newcastle upon Tyne', 'state': '', 'country': 'GB'},
+    'to_address': {'name': 'Württembergische Landesbibliothek', 'city': 'Newcastle upon Tyne', 'state': '', 'country': 'GB'},
   };
 
   for (final locale in [const Locale('en'), const Locale('de'), const Locale('fr')]) {

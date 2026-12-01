@@ -108,22 +108,21 @@ class _HomeShellState extends State<HomeShell> {
           title: t.navHistory,
           emptyText: t.historyEmpty,
           fetch: () => proxy.getShipments(c),
-          row: (m) => ResourceRow(
-            title: (m['tracking_code'] ?? m['id'] ?? '—').toString(),
-            // The same line Tracking prints for the same parcel, from the same
-            // function, so the two lists cannot come to disagree about it.
-            subtitle: formatPlace(m['to_address']),
-            // Through statusLabel, not raw. A shipment's status is the same
-            // vocabulary a tracker's is, so printing it verbatim here left
-            // History reading "delivered" beside a Tracking row reading
-            // "Livré" for the same parcel. Statuses translate; only the
-            // carrier brands do not.
-            trailing: statusText(t, m['status']),
-            // A refund's state, under the parcel's own. Kept apart rather than
-            // folded into one line: the two are different vocabularies, and a
-            // parcel is never "refunded".
-            trailingSecondary: refundStatusText(t, m['refund_status']),
-          ),
+          row: (m) {
+            final place = formatPlace(m['to_address']);
+            final name = (m['to_address']?['name'] ?? '').toString().trim();
+            final subtitle = name.isNotEmpty && place.isNotEmpty
+                ? '$name · $place'
+                : name.isNotEmpty
+                    ? name
+                    : place;
+            return ResourceRow(
+              title: (m['tracking_code'] ?? m['id'] ?? '—').toString(),
+              subtitle: subtitle,
+              trailing: statusText(t, m['status']),
+              trailingSecondary: refundStatusText(t, m['refund_status']),
+            );
+          },
           detail: (m) {
             final rate = m['selected_rate'] as Map<String, dynamic>?;
             return ResourceDetailScreen(

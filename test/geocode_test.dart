@@ -17,20 +17,30 @@ void main() {
     });
 
     test('the other suffixes carriers use', () {
+      // Royal Mail
       expect(Geocoder.cleanPlace('Medway MC'), 'Medway');
       expect(Geocoder.cleanPlace('Warrington RDC'), 'Warrington');
       expect(Geocoder.cleanPlace('Watford Delivery Office'), 'Watford');
       expect(Geocoder.cleanPlace('Sheffield Mail Centre'), 'Sheffield');
       expect(Geocoder.cleanPlace('Home Counties North DC'), 'Home Counties North');
+      expect(Geocoder.cleanPlace('Bristol EO'), 'Bristol');
+      expect(Geocoder.cleanPlace('Langley HWDC'), 'Langley');
+      // Canada Post — suffix at end
+      expect(Geocoder.cleanPlace('Vancouver RPO'), 'Vancouver');
+      expect(Geocoder.cleanPlace('Ottawa LCD'), 'Ottawa');
+      expect(Geocoder.cleanPlace('Mississauga CMC'), 'Mississauga');
     });
 
     test('stacked suffixes come off together', () {
       expect(Geocoder.cleanPlace('Watford Mail Centre DO'), 'Watford');
     });
 
-    test('a place is never stripped to nothing', () {
-      // "DO" alone is not a city, but returning "" would send an empty query.
-      expect(Geocoder.cleanPlace('DO'), 'DO');
+    test('a bare depot code returns empty — the lookup path expands it instead', () {
+      expect(Geocoder.cleanPlace('DO'), '');
+      expect(Geocoder.cleanPlace('MC'), '');
+      expect(Geocoder.cleanPlace('RDC'), '');
+      expect(Geocoder.cleanPlace('LCD'), '');
+      expect(Geocoder.cleanPlace('STN'), '');
     });
 
     test('only a whole trailing word is stripped', () {
@@ -43,6 +53,41 @@ void main() {
     test('ordinary place names are untouched', () {
       expect(Geocoder.cleanPlace('Watford'), 'Watford');
       expect(Geocoder.cleanPlace('Milton Keynes'), 'Milton Keynes');
+    });
+  });
+
+  group('depot code expansion for POI lookups', () {
+    test('known codes expand to full facility names', () {
+      expect(Geocoder.depotExpansions['MC'], 'Mail Centre');
+      expect(Geocoder.depotExpansions['DO'], 'Delivery Office');
+      expect(Geocoder.depotExpansions['RDC'], 'Regional Distribution Centre');
+      expect(Geocoder.depotExpansions['NDC'], 'National Distribution Centre');
+    });
+
+    test('a bare state depot code with no city does not query', () async {
+      expect(await Geocoder.lookup(state: 'MC', country: 'GB'), isNull);
+    });
+  });
+
+  group('locationLabel expands depot codes instead of stripping them', () {
+    test('city + depot code becomes facility name', () {
+      final e = TrackEvent(status: 'in_transit', message: '', city: 'Langley', state: 'MC');
+      expect(e.locationLabel, 'Langley Mail Centre');
+    });
+
+    test('city + DO becomes Delivery Office', () {
+      final e = TrackEvent(status: 'in_transit', message: '', city: 'Watford', state: 'DO');
+      expect(e.locationLabel, 'Watford Delivery Office');
+    });
+
+    test('normal city + state is unchanged', () {
+      final e = TrackEvent(status: 'in_transit', message: '', city: 'Houston', state: 'TX');
+      expect(e.locationLabel, 'Houston, TX');
+    });
+
+    test('city with embedded suffix is cleaned before expansion', () {
+      final e = TrackEvent(status: 'in_transit', message: '', city: 'Watford DO', state: 'MC');
+      expect(e.locationLabel, 'Watford Mail Centre');
     });
   });
 
