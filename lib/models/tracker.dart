@@ -16,6 +16,13 @@ class Tracker {
   final String? signedBy;
   final List<TrackEvent> events; // chronological (oldest first)
 
+  /// EasyPost's own public page for this parcel.
+  final String? publicUrl;
+
+  /// Proof-of-delivery pictures. EasyPost has them for UPS, FedEx and USPS, on
+  /// accounts where it has switched them on, and sends an empty list otherwise.
+  final List<DeliveryEvidence> evidence;
+
   /// ISO-2 country for the journey, from `carrier_detail`.
   ///
   /// Scan events do not always carry one — Royal Mail's domestic scans give a
@@ -44,6 +51,8 @@ class Tracker {
     this.fallbackCountry,
     this.shipmentId,
     this.events = const [],
+    this.publicUrl,
+    this.evidence = const [],
   });
 
   factory Tracker.fromJson(Map<String, dynamic> j) {
@@ -80,6 +89,8 @@ class Tracker {
       estDelivery: DateTime.tryParse((j['est_delivery_date'] ?? '').toString()),
       updatedAt: DateTime.tryParse((j['updated_at'] ?? '').toString()),
       signedBy: j['signed_by']?.toString(),
+      publicUrl: j['public_url']?.toString(),
+      evidence: DeliveryEvidence.listFrom(j['delivery_evidence']),
       shipmentId: switch (j['shipment_id']?.toString().trim()) {
         final String id when id.isNotEmpty => id,
         _ => null,
@@ -137,6 +148,22 @@ String? carrierCountry(String carrier) {
     default:
       return null;
   }
+}
+
+/// One proof-of-delivery picture: a signature, or a photo of the parcel.
+class DeliveryEvidence {
+  final bool isSignature;
+  final Uri image;
+  const DeliveryEvidence(this.isSignature, this.image);
+
+  static List<DeliveryEvidence> listFrom(Object? json) => [
+        if (json is List)
+          for (final e in json)
+            if (e is Map && {'signature', 'delivery'}.contains(e['type']))
+              if (Uri.tryParse('${e['image']}') case final Uri u
+                  when u.scheme == 'https')
+                DeliveryEvidence(e['type'] == 'signature', u),
+      ];
 }
 
 class TrackEvent {
@@ -582,6 +609,41 @@ const _carrierNames = <String, String>{
   'amazonmws': 'Amazon',
   'parcelforce': 'Parcelforce',
   'yodel': 'Yodel',
+  'apc': 'APC',
+  'asendiausa': 'Asendia USA',
+  'axlehirev3': 'Jitsu',
+  'columbuslastmile': 'CDL Last Mile Solutions',
+  'cslogistics': 'CSLogistics',
+  'dhlecommerceasia': 'DHL eCommerce Asia',
+  'dhlexpressdefault': 'DHL Express',
+  'dhlpaket': 'DHL Paket',
+  'deutschepostuk': 'Deutsche Post UK',
+  'doordash': 'DoorDash',
+  'dpdnl': 'DPD NL',
+  'ehub': 'eHub',
+  'epostglobal': 'ePost Global',
+  'epostglobalv2': 'ePost Global',
+  'fedexcrossborder': 'FedEx Cross Border',
+  'fedexsmartpost': 'FedEx SmartPost',
+  'gso': 'GSO',
+  'lasershipv2': 'LaserShip',
+  'lso': 'LSO',
+  'ontracv3': 'OnTrac',
+  'osmworldwide': 'OSM Worldwide',
+  'osmworldwidev2': 'OSM Worldwide',
+  'omniparcel': 'SEKO OmniParcel',
+  'parcll': 'PARCLL',
+  'postnl': 'PostNL',
+  'sfexpress': 'SF Express',
+  'smartkargo': 'SmartKargo',
+  'speedee': 'Spee-Dee',
+  'tcc': 'TCC',
+  'tforceconcise': 'TForce Logistics',
+  'uds': 'UDS',
+  'upsiparcel': 'UPS i-parcel',
+  'upsmailinnovations': 'UPS Mail Innovations',
+  'usaexportpba': 'USA Export',
+  'uspsship': 'USPS',
 };
 
 /// The finer-grained status line, or null when it says nothing.

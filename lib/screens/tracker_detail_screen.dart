@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/tracker.dart';
 import '../services/geocode.dart';
+import '../services/address_locator.dart';
+import '../services/carrier_pages.dart';
 import '../services/journey.dart';
+import '../services/pin_icon.dart';
+import 'native_journey_map.dart';
 import 'resource_detail_screen.dart';
 
 class TrackerDetailScreen extends StatelessWidget {
@@ -68,6 +73,17 @@ class TrackerDetailScreen extends StatelessWidget {
                           formatDate(tracker.estDelivery, t.localeName))),
                 if (tracker.signedBy != null && tracker.signedBy!.isNotEmpty)
                   _infoRow(Icons.draw, t.detailSignedBy(tracker.signedBy!)),
+                for (final e in tracker.evidence) _Evidence(e),
+                if (trackingPage(tracker) case final page?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.open_in_new, size: 18),
+                      label: Text(t.detailViewOn(page.name)),
+                      onPressed: () => launchUrl(page.url,
+                          mode: LaunchMode.externalApplication),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -76,7 +92,7 @@ class TrackerDetailScreen extends StatelessWidget {
           if (events.any((e) =>
               e.locationLabel != null ||
               (e.status == 'delivered' &&
-                  verifiedPoint(shipment?['to_address']) != null)))
+                  mappableAddress(shipment?['to_address']) != null)))
             _JourneyMap(tracker: tracker, toAddress: shipment?['to_address']),
 
           const Divider(height: 1),
@@ -133,6 +149,48 @@ class TrackerDetailScreen extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// A proof-of-delivery picture. EasyPost does not promise to keep them, so one
+/// that has gone says so rather than leaving a gap.
+class _Evidence extends StatelessWidget {
+  final DeliveryEvidence evidence;
+  const _Evidence(this.evidence);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final label =
+        evidence.isSignature ? t.detailSignature : t.detailDeliveryPhoto;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            // White because a signature may be black on transparent.
+            child: Container(
+              color: Colors.white,
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: Image.network(
+                evidence.image.toString(),
+                fit: BoxFit.contain,
+                semanticLabel: label,
+                errorBuilder: (_, _, _) => Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(t.detailEvidenceGone,
+                      style: const TextStyle(color: Colors.black54)),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _TimelineRow extends StatelessWidget {
@@ -221,6 +279,7 @@ class _JourneyMapState extends State<_JourneyMap> {
             ? e.country
             : widget.tracker.fallbackCountry,
       ),
+      locate: locateAddress,
     );
     if (!mounted) return;
     setState(() {
@@ -250,7 +309,7 @@ class _JourneyMapState extends State<_JourneyMap> {
     }
     final map = SizedBox(
       height: 320,
-      child: FlutterMap(
+      child: hasNativeMap ? NativeJourneyMap(pins: _pins) : FlutterMap(
         options: MapOptions(
           initialCameraFit: CameraFit.coordinates(
             coordinates: points,
@@ -302,7 +361,7 @@ class _JourneyMapState extends State<_JourneyMap> {
               for (final p in _pins)
                 Marker(
                   point: p.point,
-                  width: 36.0 * p.slots,
+                  width: pinPitch * p.slots,
                   height: 36,
                   child: Align(
                     alignment: p.slots == 1
@@ -363,8 +422,8 @@ class _PinIcon extends StatelessWidget {
         formatDateTime(event.datetime, t.localeName),
       ].where((s) => s != null && s.isNotEmpty).join('\n'),
       child: Container(
-        width: 34,
-        height: 34,
+        width: pinSize,
+        height: pinSize,
         decoration: BoxDecoration(
           color: style.color,
           shape: BoxShape.circle,

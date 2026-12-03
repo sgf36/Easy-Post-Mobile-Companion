@@ -37,11 +37,17 @@ LatLng? verifiedPoint(Object? address) {
 Future<List<JourneyPin>> journeyPins(
   List<TrackEvent> events,
   Object? toAddress,
-  Future<LatLng?> Function(TrackEvent) lookup,
-) async {
+  Future<LatLng?> Function(TrackEvent) lookup, {
+  Future<LatLng?> Function(Object? address)? locate,
+}) async {
+  final destination = events.any((e) => e.status == 'delivered')
+      ? verifiedPoint(toAddress) ??
+          checkAgainstDestination(
+              await locate?.call(toAddress), 'delivered', toAddress)
+      : null;
   final latest = <(LatLng, String), TrackEvent>{};
   for (final e in events) {
-    final exact = e.status == 'delivered' ? verifiedPoint(toAddress) : null;
+    final exact = e.status == 'delivered' ? destination : null;
     final point = exact ??
         (e.locationLabel == null
             ? null
