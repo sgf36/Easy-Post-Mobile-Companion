@@ -169,20 +169,15 @@ class _ManifestsScreenState extends State<ManifestsScreen> {
 
   Widget _statusChip(AppLocalizations t, String status) {
     final Color bg;
-    final String label;
     switch (status) {
       case 'created':
         bg = Colors.green.shade50;
-        label = t.manifestStatusCreated;
       case 'creating':
         bg = Colors.orange.shade50;
-        label = t.manifestStatusCreating;
       case 'failed':
         bg = Colors.red.shade50;
-        label = t.manifestStatusFailed;
       default:
         bg = Colors.grey.shade100;
-        label = status;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -190,10 +185,17 @@ class _ManifestsScreenState extends State<ManifestsScreen> {
         color: bg,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 12)),
+      child: Text(_statusLabel(t, status), style: const TextStyle(fontSize: 12)),
     );
   }
 }
+
+String _statusLabel(AppLocalizations t, String status) => switch (status) {
+      'created' => t.manifestStatusCreated,
+      'creating' => t.manifestStatusCreating,
+      'failed' => t.manifestStatusFailed,
+      _ => status,
+    };
 
 List<String> _trackingCodes(Map<String, dynamic> m) {
   final raw = m['tracking_codes'];
@@ -253,7 +255,7 @@ class _ManifestDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
           ],
-          _field(t.fieldStatus, status),
+          _field(t.fieldStatus, _statusLabel(t, status)),
           _field(t.manifestFieldAddress, address),
           _field(t.fieldCreated, created),
           const SizedBox(height: 12),
