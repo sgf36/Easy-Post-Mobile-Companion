@@ -1,5 +1,5 @@
-Manifests — view end-of-day ScanForms straight from the app, each with a full-screen barcode for depot scanning.
+View your end-of-day manifests in the app, with a barcode to scan when one is available.
 
-Search — every list screen now has a search bar. Filter by tracking number, recipient, or destination.
+Every list now has a search bar. In Tracking and History you can search by tracking number, recipient name or destination.
 
-Royal Mail locations pin correctly on the journey map. All list rows now show the recipient's name.
+Tracking and History now show the recipient's name, and the journey map handles Royal Mail depots better.
