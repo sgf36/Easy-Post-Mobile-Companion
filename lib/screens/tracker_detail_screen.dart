@@ -210,7 +210,7 @@ class _JourneyMapState extends State<_JourneyMap> {
     final located = <LatLng>[];
     for (final e in widget.tracker.events) {
       final label = e.locationLabel;
-      if (label == null || !seen.add('$label|${e.status}')) continue;
+      if (label == null || !seen.add(label)) continue;
       // The event's own country when it has one, otherwise the journey's.
       // Royal Mail scans carry a city and nothing else, and an uncountried
       // city is what the geocoder now refuses outright.
@@ -221,7 +221,8 @@ class _JourneyMapState extends State<_JourneyMap> {
             ? e.country
             : widget.tracker.fallbackCountry,
       );
-      final ll = checkAgainstDestination(found, e.status, widget.toAddress);
+      final ll = checkAgainstDestination(
+          found, statusAtPlace(e, widget.tracker.events), widget.toAddress);
       if (ll != null && !located.contains(ll)) located.add(ll);
     }
     if (!mounted) return;

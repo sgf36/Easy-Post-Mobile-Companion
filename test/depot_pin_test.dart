@@ -31,6 +31,18 @@ void main() {
     }
   });
 
+  test('an earlier scan at the delivery office is judged as the delivery is', () {
+    TrackEvent at(String status, String city) =>
+        TrackEvent(status: status, message: '', city: city);
+    final journey = [
+      at('in_transit', 'Leeds MC'),
+      at('in_transit', 'Manchester South East DO'),
+      at('delivered', 'Manchester South East DO'),
+    ];
+    expect(journey.map((e) => statusAtPlace(e, journey)),
+        ['in_transit', 'delivered', 'delivered']);
+  });
+
   test('no shipment, foreign or unreadable destination changes nothing', () {
     for (final to in [
       null,

@@ -1,5 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
+import '../models/tracker.dart';
+
 /// Centre and radius in km of each Great Britain and Northern Ireland postcode
 /// area, averaged from postcodes.io district centres.
 ///
@@ -140,6 +142,18 @@ const Set<String> _nearDestination = {
   'out_for_delivery',
   'available_for_pickup',
 };
+
+/// The status to judge [event] by: that of a later scan at the same place when
+/// that one is near the destination, so one office is never pinned twice.
+String statusAtPlace(TrackEvent event, List<TrackEvent> journey) {
+  for (final e in journey) {
+    if (e.locationLabel == event.locationLabel &&
+        _nearDestination.contains(e.status)) {
+      return e.status;
+    }
+  }
+  return event.status;
+}
 
 /// Corrects where a scan was located, using the shipment it belongs to.
 ///
