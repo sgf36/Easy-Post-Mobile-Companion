@@ -5,7 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../l10n/app_localizations.dart';
 import '../models/tracker.dart';
 import '../services/geocode.dart';
-import '../services/uk_postcode_areas.dart';
+import '../services/journey.dart';
 import 'resource_detail_screen.dart';
 
 class TrackerDetailScreen extends StatelessWidget {
@@ -73,7 +73,10 @@ class TrackerDetailScreen extends StatelessWidget {
           ),
 
           // Journey map (best-effort; city-level pins)
-          if (events.any((e) => e.locationLabel != null)) 
+          if (events.any((e) =>
+              e.locationLabel != null ||
+              (e.status == 'delivered' &&
+                  verifiedPoint(shipment?['to_address']) != null)))
             _JourneyMap(tracker: tracker, toAddress: shipment?['to_address']),
 
           const Divider(height: 1),
@@ -182,9 +185,9 @@ class _TimelineRow extends StatelessWidget {
   }
 }
 
-/// City-level journey map. Geocodes each scan location via OSM (cached),
-/// dropping a pin per located stop and joining them in order. Degrades to a
-/// note if nothing can be located.
+/// Journey map. Geocodes each scan location via OSM (cached) and drops a pin per
+/// kind of scan at each place, in that status's own icon and colour. Degrades
+/// to a note if nothing can be located.
 class _JourneyMap extends StatefulWidget {
   final Tracker tracker;
   final Object? toAddress;
@@ -196,7 +199,7 @@ class _JourneyMap extends StatefulWidget {
 
 class _JourneyMapState extends State<_JourneyMap> {
   bool _loading = true;
-  final List<LatLng> _points = [];
+  List<JourneyPin> _pins = const [];
 
   @override
   void initState() {
@@ -205,31 +208,23 @@ class _JourneyMapState extends State<_JourneyMap> {
   }
 
   Future<void> _geocode() async {
-    // Unique locations in chronological order.
-    final seen = <String>{};
-    final located = <LatLng>[];
-    for (final e in widget.tracker.events) {
-      final label = e.locationLabel;
-      if (label == null || !seen.add(label)) continue;
+    final pins = await journeyPins(
+      widget.tracker.events,
+      widget.toAddress,
       // The event's own country when it has one, otherwise the journey's.
       // Royal Mail scans carry a city and nothing else, and an uncountried
       // city is what the geocoder now refuses outright.
-      final found = await Geocoder.lookup(
+      (e) => Geocoder.lookup(
         city: e.city,
         state: e.state,
         country: e.country?.trim().isNotEmpty == true
             ? e.country
             : widget.tracker.fallbackCountry,
-      );
-      final ll = checkAgainstDestination(
-          found, statusAtPlace(e, widget.tracker.events), widget.toAddress);
-      if (ll != null && !located.contains(ll)) located.add(ll);
-    }
+      ),
+    );
     if (!mounted) return;
     setState(() {
-      _points
-        ..clear()
-        ..addAll(located);
+      _pins = pins;
       _loading = false;
     });
   }
@@ -239,7 +234,7 @@ class _JourneyMapState extends State<_JourneyMap> {
     if (_loading) {
       return const SizedBox(height: 220, child: Center(child: CircularProgressIndicator()));
     }
-    if (_points.isEmpty) {
+    if (_pins.isEmpty) {
       return SizedBox(
         height: 60,
         child: Center(
@@ -248,13 +243,18 @@ class _JourneyMapState extends State<_JourneyMap> {
         ),
       );
     }
-    return SizedBox(
-      height: 220,
+    final t = AppLocalizations.of(context);
+    final points = <LatLng>[];
+    for (final p in _pins) {
+      if (!points.contains(p.point)) points.add(p.point);
+    }
+    final map = SizedBox(
+      height: 320,
       child: FlutterMap(
         options: MapOptions(
           initialCameraFit: CameraFit.coordinates(
-            coordinates: _points,
-            padding: const EdgeInsets.all(40),
+            coordinates: points,
+            padding: const EdgeInsets.all(56),
             maxZoom: 12,
           ),
           interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
@@ -264,10 +264,15 @@ class _JourneyMapState extends State<_JourneyMap> {
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.spencerfields.easypostmobilecompanion',
           ),
-          if (_points.length > 1)
+          if (points.length > 1)
             PolylineLayer(
               polylines: [
-                Polyline(points: _points, color: const Color(0xFF2B6CB0), strokeWidth: 3),
+                Polyline(
+                  points: points,
+                  color: Theme.of(context).colorScheme.primary,
+                  strokeWidth: 3,
+                  pattern: StrokePattern.dashed(segments: const [12, 8]),
+                ),
               ],
             ),
           // Required, not decorative. OpenStreetMap's data is licensed under
@@ -279,7 +284,7 @@ class _JourneyMapState extends State<_JourneyMap> {
           const Align(
             alignment: Alignment.bottomRight,
             child: Padding(
-              padding: EdgeInsets.all(4),
+              padding: EdgeInsets.fromLTRB(4, 4, 16, 4),
               child: ColoredBox(
                 color: Color(0xCCFFFFFF),
                 child: Padding(
@@ -294,24 +299,79 @@ class _JourneyMapState extends State<_JourneyMap> {
           ),
           MarkerLayer(
             markers: [
-              for (var i = 0; i < _points.length; i++)
+              for (final p in _pins)
                 Marker(
-                  point: _points[i],
-                  width: 22,
-                  height: 22,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: i == 0
-                          ? const Color(0xFF2E7D32) // origin
-                          : (i == _points.length - 1 ? const Color(0xFFC62828) : const Color(0xFF2B6CB0)),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
+                  point: p.point,
+                  width: 36.0 * p.slots,
+                  height: 36,
+                  child: Align(
+                    alignment: p.slots == 1
+                        ? Alignment.center
+                        : Alignment(2.0 * p.slot / (p.slots - 1) - 1, 0),
+                    child: _PinIcon(event: p.event),
                   ),
                 ),
             ],
           ),
         ],
+      ),
+    );
+    final statuses = {for (final p in _pins) p.event.status};
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(borderRadius: BorderRadius.circular(20), child: map),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 16,
+            runSpacing: 4,
+            children: [
+              for (final s in statuses)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(statusStyle(s).icon, size: 16, color: statusStyle(s).color),
+                    const SizedBox(width: 4),
+                    Text(statusLabel(t, s),
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PinIcon extends StatelessWidget {
+  final TrackEvent event;
+  const _PinIcon({required this.event});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final style = statusStyle(event.status);
+    return Tooltip(
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 4),
+      message: [
+        statusLabel(t, event.status),
+        event.locationLabel,
+        formatDateTime(event.datetime, t.localeName),
+      ].where((s) => s != null && s.isNotEmpty).join('\n'),
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: style.color,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: const [BoxShadow(blurRadius: 4, color: Color(0x66000000))],
+        ),
+        child: Icon(style.icon, size: 18, color: Colors.white),
       ),
     );
   }
