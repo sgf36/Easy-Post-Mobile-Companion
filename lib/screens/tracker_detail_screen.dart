@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../l10n/app_localizations.dart';
 import '../models/tracker.dart';
 import '../services/geocode.dart';
+import '../services/uk_postcode_areas.dart';
 import 'resource_detail_screen.dart';
 
 class TrackerDetailScreen extends StatelessWidget {
@@ -72,7 +73,8 @@ class TrackerDetailScreen extends StatelessWidget {
           ),
 
           // Journey map (best-effort; city-level pins)
-          if (events.any((e) => e.locationLabel != null)) _JourneyMap(tracker: tracker),
+          if (events.any((e) => e.locationLabel != null)) 
+            _JourneyMap(tracker: tracker, toAddress: shipment?['to_address']),
 
           const Divider(height: 1),
           Padding(
@@ -185,7 +187,8 @@ class _TimelineRow extends StatelessWidget {
 /// note if nothing can be located.
 class _JourneyMap extends StatefulWidget {
   final Tracker tracker;
-  const _JourneyMap({required this.tracker});
+  final Object? toAddress;
+  const _JourneyMap({required this.tracker, this.toAddress});
 
   @override
   State<_JourneyMap> createState() => _JourneyMapState();
@@ -211,14 +214,16 @@ class _JourneyMapState extends State<_JourneyMap> {
       // The event's own country when it has one, otherwise the journey's.
       // Royal Mail scans carry a city and nothing else, and an uncountried
       // city is what the geocoder now refuses outright.
-      final ll = await Geocoder.lookup(
+      final found = await Geocoder.lookup(
         city: e.city,
         state: e.state,
         country: e.country?.trim().isNotEmpty == true
             ? e.country
             : widget.tracker.fallbackCountry,
       );
-      if (ll != null) located.add(ll);
+      final ll = checkAgainstDestination(
+          found, statusAtPlace(e, widget.tracker.events), widget.toAddress);
+      if (ll != null && !located.contains(ll)) located.add(ll);
     }
     if (!mounted) return;
     setState(() {

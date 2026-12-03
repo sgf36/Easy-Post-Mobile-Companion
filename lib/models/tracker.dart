@@ -185,7 +185,11 @@ class TrackEvent {
       if (cleanCity.isEmpty) return null;
       return '$cleanCity ${Geocoder.depotExpansions[stateUpper]}';
     }
-    final parts = [rawCity, rawState].where((p) => p.isNotEmpty);
+    // Royal Mail also puts the code at the end of the city: "Mount Pleasant W DO".
+    final place = rawCity
+        .replaceFirst(RegExp(r' DO$'), ' Delivery Office')
+        .replaceFirst(RegExp(r' MC$'), ' Mail Centre');
+    final parts = [place, rawState].where((p) => p.isNotEmpty);
     return parts.isEmpty ? null : parts.join(', ');
   }
 }
