@@ -32,10 +32,12 @@ android {
     defaultConfig {
         applicationId = "com.spencerfields.easypostmobilecompanion"
         // mobile_scanner + flutter_secure_storage both support 21+.
-        minSdk = 21
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Empty in builds without the key, which then draw the fallback map.
+        manifestPlaceholders["googleMapsKey"] = System.getenv("GOOGLE_MAPS_KEY") ?: ""
     }
 
     signingConfigs {
@@ -68,4 +70,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("com.google.android.gms:play-services-maps:19.2.0")
 }

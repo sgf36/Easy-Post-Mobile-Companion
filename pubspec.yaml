@@ -75,6 +75,10 @@ dependencies:
   # from the phone instead of needing the printed PDF.
   barcode_widget: ^2.0.4
 
+  # Opens a carrier's own tracking page in the browser.
+  url_launcher: ^6.3.2
+  share_plus: ^13.3.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -49,7 +49,8 @@ Two that are easy to answer wrongly:
 - **Does the app let users interact or exchange content?** No. Nothing is shared
   between users; there is no messaging and no user-generated content.
 - **Does the app share the user's location?** No. The journey map plots carrier
-  scan locations from the tracking record. The device's own location is never
+  scan locations from the tracking record and, once delivered, the parcel's
+  address. The device's own location is never
   read, and there is no location permission in the manifest.
 
 Expected outcome: PEGI 3 / ESRB Everyone / IARC equivalent.
