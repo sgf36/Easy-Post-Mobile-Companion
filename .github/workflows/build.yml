@@ -214,7 +214,7 @@ jobs:
   ios:
     if: ${{ inputs.screenshots_only != true }}
     needs: test
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -583,7 +583,7 @@ jobs:
   screenshots:
     if: github.event_name == 'workflow_dispatch'
     needs: [test, locales]
-    runs-on: macos-latest
+    runs-on: xcode-27
     # A wedged capture used to sit until GitHub's six-hour default. It has cost
     # that twice: a run cancelled by hand after 6h1m, and three legs of the
     # 2026-08-21 recapture. Nothing here legitimately takes an hour.
