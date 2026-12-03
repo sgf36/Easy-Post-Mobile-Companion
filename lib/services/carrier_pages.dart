@@ -60,6 +60,13 @@ String _key(String carrier) {
           page.replaceFirst('{n}', Uri.encodeComponent(t.trackingCode))),
     );
   }
+  final own = sharePage(t);
+  return own == null ? null : (name: 'EasyPost', url: own);
+}
+
+/// EasyPost's live page for [t], which anyone can open in a browser. It shows
+/// the parcel's progress and no names or addresses, so it is safe to pass on.
+Uri? sharePage(Tracker t) {
   final own = Uri.tryParse(t.publicUrl ?? '');
-  return own != null && own.scheme == 'https' ? (name: 'EasyPost', url: own) : null;
+  return own != null && own.scheme == 'https' ? own : null;
 }

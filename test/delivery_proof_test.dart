@@ -53,6 +53,13 @@ void main() {
     expect(trackingPage(tracker('Veho', url: 'http://e.com')), isNull);
   });
 
+  test('only a safe EasyPost page is shared', () {
+    expect(sharePage(tracker('UPS', url: 'https://track.easypost.com/x'))!.host,
+        'track.easypost.com');
+    expect(sharePage(tracker('UPS', url: 'http://e.com')), isNull);
+    expect(sharePage(tracker('UPS')), isNull);
+  });
+
   test('only https pictures of a known kind are shown', () {
     final e = tracker('UPS', evidence: [
       {'type': 'signature', 'image': 'https://e.com/s.jpg'},

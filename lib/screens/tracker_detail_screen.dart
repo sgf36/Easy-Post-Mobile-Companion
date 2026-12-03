@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
@@ -30,7 +31,12 @@ class TrackerDetailScreen extends StatelessWidget {
     final events = tracker.events.reversed.toList(); // newest first
 
     return Scaffold(
-      appBar: AppBar(title: Text(tracker.trackingCode)),
+      appBar: AppBar(
+        title: Text(tracker.trackingCode),
+        actions: [
+          if (sharePage(tracker) case final page?) _ShareButton(page),
+        ],
+      ),
       body: ListView(
         children: [
           // Header
@@ -149,6 +155,28 @@ class TrackerDetailScreen extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// The phone's own share sheet, for a link anyone can open in a browser.
+class _ShareButton extends StatelessWidget {
+  final Uri page;
+  const _ShareButton(this.page);
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(Icons.adaptive.share),
+      tooltip: MaterialLocalizations.of(context).shareButtonLabel,
+      onPressed: () {
+        // iPad opens the sheet from this button and needs to know where it is.
+        final box = context.findRenderObject()! as RenderBox;
+        SharePlus.instance.share(ShareParams(
+          uri: page,
+          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+        ));
+      },
+    );
+  }
 }
 
 /// A proof-of-delivery picture. EasyPost does not promise to keep them, so one
