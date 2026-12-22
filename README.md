@@ -48,7 +48,8 @@ flutter test
 flutter run            # on a connected device or emulator
 ```
 
-Bundle id: `com.spencerfields.easypostmobilecompanion` (iOS + Android).
+Bundle id: `com.spencerfields.easypostmobilecompanion` (iOS + Android phone).
+Android tablets ship as **Easy-Post for Tablets** (`com.spencerfields.easypostfortablets`) — see [PLAY-TABLET.md](PLAY-TABLET.md).
 
 ## Build & release
 

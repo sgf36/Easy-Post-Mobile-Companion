@@ -9,7 +9,7 @@ publish this app, and no Ruby toolchain in a Flutter repo.
 Auth is a service-account JWT exchanged for an access token, the same shape as
 the App Store Connect side. The key never leaves the process.
 
-    python3 tool/play_upload.py --aab build/app/outputs/bundle/release/app-release.aab
+    python3 tool/play_upload.py --aab build/app/outputs/bundle/phoneRelease/app-phone-release.aab
 
 Credentials come from PLAY_SERVICE_ACCOUNT_JSON — the JSON itself or a path to
 it — or, on a workstation, from the OS credential store. See PLAY-SETUP.md.
@@ -35,6 +35,7 @@ import jwt
 import requests
 
 PACKAGE = "com.spencerfields.easypostmobilecompanion"
+PACKAGE_TABLET = "com.spencerfields.easypostfortablets"
 BASE = "https://androidpublisher.googleapis.com/androidpublisher/v3"
 UPLOAD = "https://androidpublisher.googleapis.com/upload/androidpublisher/v3"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
@@ -141,6 +142,19 @@ class Play:
                           headers=self.h, timeout=120)
         return self._check(r, "creating an edit")["id"]
 
+    def try_new_edit(self) -> str | None:
+        """Like new_edit, but a missing Play app is None rather than a crash.
+
+        The tablet flavour uploads to a package that does not exist until
+        Spencer creates the listing in Play Console. CI must stay green in
+        that window.
+        """
+        r = requests.post(f"{BASE}/applications/{self.package}/edits",
+                          headers=self.h, timeout=120)
+        if r.status_code == 404:
+            return None
+        return self._check(r, "creating an edit")["id"]
+
     def upload_bundle(self, edit: str, path: str) -> int:
         size = os.path.getsize(path)
         print(f"  uploading {os.path.basename(path)} ({size // (1024 * 1024)}MB)")
@@ -211,9 +225,15 @@ class Play:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--aab", default="build/app/outputs/bundle/release/app-release.aab")
+    p.add_argument("--aab", default="build/app/outputs/bundle/phoneRelease/app-phone-release.aab")
     p.add_argument("--track", default="internal", choices=TRACKS)
     p.add_argument("--notes", default=None, help="release notes for testers")
+    p.add_argument("--package", default=PACKAGE,
+                   help="Play package name. Default is the phone listing.")
+    p.add_argument("--optional-app", action="store_true",
+                   help="if this package has no Play Console app yet, exit 0 "
+                        "instead of failing — used for the tablet flavour until "
+                        "the listing exists")
     p.add_argument("--check", action="store_true",
                    help="authenticate and read the app back, upload nothing")
     p.add_argument("--share", action="store_true",
@@ -223,13 +243,17 @@ def main() -> int:
 
     info = credentials()
     print(f"service account: {info['client_email']}")
-    play = Play(access_token(info), PACKAGE)
+    print(f"package: {args.package}")
+    play = Play(access_token(info), args.package)
 
     if args.check:
         # Creating and discarding an edit is the cheapest proof that the
         # credential works AND that it can see this particular app. A token
         # alone proves neither.
-        edit = play.new_edit()
+        edit = play.try_new_edit() if args.optional_app else play.new_edit()
+        if edit is None:
+            print("no Play app for this package yet — see PLAY-TABLET.md")
+            return 0
         print(f"  edit {edit} created and discarded — access confirmed")
         play.delete(edit)
         return 0
@@ -247,7 +271,11 @@ def main() -> int:
         print("  Play Store > profile > Settings > About > tap 'Play Store version' seven times.")
         return 0
 
-    edit = play.new_edit()
+    edit = play.try_new_edit() if args.optional_app else play.new_edit()
+    if edit is None:
+        print("no Play app for this package yet — bundle kept, nothing uploaded.")
+        print("Create the app in Play Console (PLAY-TABLET.md) and re-run.")
+        return 0
     print(f"edit {edit}")
     try:
         code = play.upload_bundle(edit, args.aab)

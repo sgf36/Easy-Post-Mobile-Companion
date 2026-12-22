@@ -60,9 +60,9 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(title: Text(t.navClaims)),
-      drawer: NavDrawer(nav: widget.nav),
       // Filing a claim is deliberately absent on mobile — see the note in
       // insurance_screen.dart. Apple rejected 1.0 under guideline 5.1.1(ix),
       // which restricts highly regulated services to organization accounts.

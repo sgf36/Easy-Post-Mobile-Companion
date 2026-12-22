@@ -171,17 +171,17 @@ class _ResourceListScreenState extends State<ResourceListScreen> {
     );
 
     if (widget.searchableText == null) {
-      return Scaffold(
+      return AppScaffold(
+        nav: widget.nav,
         appBar: AppBar(title: Text(widget.title)),
-        drawer: NavDrawer(nav: widget.nav),
         body: list,
       );
     }
 
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(title: Text(widget.title)),
-      drawer: NavDrawer(nav: widget.nav),
       body: Column(
         children: [
           Padding(

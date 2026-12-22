@@ -45,9 +45,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(title: Text(t.navReports)),
-      drawer: NavDrawer(nav: widget.nav),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder<SpendReport>(

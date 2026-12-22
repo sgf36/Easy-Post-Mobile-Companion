@@ -104,7 +104,7 @@ class _PairScreenState extends State<PairScreen> {
                 Image.asset('assets/icon/app_icon.png', height: 44, width: 44),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(t.appTitle,
+                  child: Text(Config.productName,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 ),
               ],
