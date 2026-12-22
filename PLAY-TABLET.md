@@ -1,47 +1,49 @@
 # Easy-Post for Tablets — Google Play
 
-The phone listing, **Easy-Post Mobile Companion**
-(`com.spencerfields.easypostmobilecompanion`), stays as it is. Tablets are a
-second Play app so they can carry a different name.
+**CURRENT STATUS (22 Dec 2026):** Desktop-parity tablet console **1.5.1+145**
+is **in review** on production (full rollout). Play said “Your changes are now
+in review.” Quick checks passed. Internal testing is serving 1.5.1. Play IAP
+`production_unlock` is **active**. Listing copy, 7-inch and 10-inch
+screenshots, feature graphic, and App availability **Published** are in the
+same packet. 1.5.0+144 (Create Shipment crash) is Inactive. Phone listing
+unchanged. Reviewer: **Enter review code instead** → `epmc-demo-7f3a9c2e`.
+Managed publishing is **off**, so approval publishes.
+
+| | |
+|---|---|
+| Console | [Easy-Post for Tablets](https://play.google.com/console/u/1/developers/5851342681408037291/app/4975024956679440008/app-dashboard) (app id `4975024956679440008`) |
+| Package | `com.spencerfields.easypostfortablets` |
+| Availability | **Published** (saved; send with the rest of the review) |
+| Phone listing | Easy-Post Mobile Companion, unchanged |
+
+## What this app is
+
+The same job as Easy-Post Desktop, on a tablet:
+
+- EasyPost **test and production API keys** in Android Keystore (never a
+  desktop pairing QR, never the mobile proxy)
+- **Create Shipment**: addresses, parcel, live rates, buy a label
+- Address book, tracking, history, manifests, pickups, refunds, reports, HTS
+- Test mode is free. Production (real labels, real money) is gated the same
+  way as the Microsoft Store build: a one-time **Play Billing** "Production
+  unlock". A pasted Paddle licence is forbidden on Play.
+
+PySide does not run on Android. The tablet flavour of this Flutter repo is the
+client. The phone flavour stays the paired companion.
 
 | | Phone | Tablet |
 |---|---|---|
 | Play name | Easy-Post Mobile Companion | **Easy-Post for Tablets** |
 | Package | `com.spencerfields.easypostmobilecompanion` | `com.spencerfields.easypostfortablets` |
-| Flavour | `phone` | `tablet` |
-| Devices | phones and tablets | tablets only (`sw600dp`) |
-| Layout | modal drawer | permanent sidebar |
+| What it is | Companion: pair with Desktop, no label buying | **Desktop console**: own keys, buy labels |
+| Layout | modal drawer | permanent sidebar (Desktop's groups) |
 
-CI builds both. The tablet upload is `--optional-app`: until the Console app
-exists it prints a notice and stays green.
+## Do not
 
-## Create the Play app (once, owner only)
-
-Play Console has no API for creating an app. Signed in as the developer
-account owner:
-
-1. [Play Console](https://play.google.com/console) → **Create app**.
-2. App name: **Easy-Post for Tablets**. Default language English (United Kingdom).
-   App, not a game. Free.
-3. Accept the declarations and create.
-4. **Users and permissions** (account level, not inside the app) → the existing
-   `play-ci@…` service account → **Add app** → this new app → **Release to
-   testing tracks** only, same as the phone app. See PLAY-SETUP.md step 4.
-
-The first signed bundle sets the package name. After that:
-
-```bash
-python tool/play_upload.py --check --package com.spencerfields.easypostfortablets
-python tool/play_listing.py --tablet --plan
-python tool/play_listing.py --tablet --apply
-```
-
-App content declarations (content rating, data safety, target audience, ads,
-privacy policy) have no API. Use the same answers as PLAY-APP-CONTENT.md;
-the privacy policy is still `https://easy-post.spencerfields.com/mobile-privacy.html`.
-
-Production is not a flag on the upload script. Internal testing first, then
-a deliberate submit in the Console.
+- Do not ship the pairing/QR companion as this listing.
+- Do not paste a Paddle licence into a Play build (Play payments policy;
+  same reason the Microsoft Store uses a Store add-on).
+- Do not publish the VAT number on the listing.
 
 ## Build locally
 
@@ -50,9 +52,4 @@ flutter build appbundle --flavor tablet --release
 ```
 
 Output: `build/app/outputs/bundle/tabletRelease/app-tablet-release.aab`.
-The phone flavour is `--flavor phone`. A build with no flavour fails once
-flavours exist.
-
-## iOS
-
-Unchanged. iPad support is still deferred; this flavour is Android only.
+The phone flavour is `--flavor phone`.

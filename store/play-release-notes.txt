@@ -1,5 +1,1 @@
-View your end-of-day manifests in the app, with a barcode to scan when one is available.
-
-Every list now has a search bar. In Tracking and History you can search by tracking number, recipient name or destination.
-
-Tracking and History now show the recipient's name, and the journey map handles Royal Mail depots better.
+Easy-Post for Tablets is the shipping console: your own EasyPost keys, Create Shipment, rates, buy labels, address book, customs, batch and a dashboard. Test mode is free. Production is a one-time Play purchase.

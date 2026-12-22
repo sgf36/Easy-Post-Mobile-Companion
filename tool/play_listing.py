@@ -57,31 +57,22 @@ The production key never leaves the paired desktop in readable form. The compani
 REQUIRES EASY-POST DESKTOP
 A paid, activated Easy-Post Desktop licence is required to pair. Easy-Post Desktop is available for Windows and macOS from easy-post.spencerfields.com."""
 
-FULL_TABLET = """Easy-Post for Tablets brings the Easy-Post shipping console to Android tablets. It pairs with a licensed Easy-Post Desktop installation through a single scan of a QR code, then mirrors the desktop workflow — with no keys to type and nothing held in the clear.
+FULL_TABLET = """Easy-Post for Tablets is the Easy-Post shipping console on an Android tablet. Paste your own EasyPost API keys. Create shipments, shop rates and buy labels on the device. Test mode is free. Production — real postage — is a one-time unlock through Google Play.
 
-TRACK EVERY SHIPMENT
-Follow live carrier progress across every parcel in one list, sorted or filtered on demand, colour-coded by carrier, with an unmistakable icon for each delivery status. Open any shipment for the full scan history and a map of the journey from origin to latest location.
+CREATE AND BUY LABELS
+Enter from and to addresses, or pick them from the address book. Get live carrier rates and buy a label. International parcels collect a customs declaration before rates are requested.
 
-MANAGE FROM THE TABLET
-• Review and cancel scheduled collections
-• Follow every refund request from submitted through to refunded or rejected
-• Browse the full shipment history at a glance
+SHIP IN BATCH
+Build a batch of outbound parcels from one origin, then buy the labels together.
 
-TOOLS FOR INTERNATIONAL POST
-• Look up Harmonized Tariff Schedule codes from the United States International Trade Commission, ready to paste into a customs declaration
-• Read a clear spending report broken down by carrier
+TRACK AND MANAGE
+Follow live carrier progress, shipment history, refunds, scheduled collections, manifests, insurance policies and claims. Look up Harmonized Tariff Schedule codes. Read spend by carrier.
 
-IN YOUR LANGUAGE
-The interface is available in 27 languages, with dates and delivery statuses written the way each one writes them. Carrier names are left as the carriers write them.
+TEST AND PRODUCTION
+Keys stay in this tablet's keystore. Test mode never spends real postage. Production mode is gated by a one-time Google Play purchase, the same idea as the Microsoft Store build of Easy-Post Desktop.
 
-BUILT FOR PRIVACY
-The production key never leaves the paired desktop in readable form. The tablet holds only an encrypted device credential, and every request travels through a zero-custody relay that decrypts nothing it stores. Unpairing revokes the tablet's access at any moment.
-
-REQUIRES EASY-POST DESKTOP
-A paid, activated Easy-Post Desktop licence is required to pair. Easy-Post Desktop is available for Windows and macOS from easy-post.spencerfields.com.
-
-PHONE APP
-Easy-Post Mobile Companion remains the listing for phones. This listing is for tablets."""
+NOT THE PHONE APP
+Easy-Post Mobile Companion remains the listing for phones. This listing is for tablets, and it does not pair with the desktop app."""
 
 CONTACT_EMAIL = "Apps@spencerfields.com"
 CONTACT_WEBSITE = "https://easy-post.spencerfields.com/mobile.html"
@@ -95,6 +86,15 @@ CONTACT_WEBSITE = "https://easy-post.spencerfields.com/mobile.html"
 # tracking numbers — see the commit that recaptured them.
 SCREENSHOTS = ["01-tracking.png", "02-detail-map.png", "05-reports.png",
                "06-hts.png", "07-refunds.png"]
+
+# Live Pixel Tablet captures of the desktop-parity console (2560x1600).
+TABLET_SHOTS = [
+    "10-01-dashboard.png",
+    "10-02-create.png",
+    "10-03-batch.png",
+    "10-05-tracking.png",
+]
+TABLET_SHOTS_DIR = os.path.join(REPO, "store", "play-tablet-shots")
 
 GRAPHICS = {"icon": "icon-512.png", "featureGraphic": "feature-graphic-1024x500.png"}
 
@@ -114,7 +114,8 @@ def main():
     title = TITLE_TABLET if args.tablet else TITLE
     short = SHORT_TABLET if args.tablet else SHORT
     full = FULL_TABLET if args.tablet else FULL
-    shot_kind = "tenInchScreenshots" if args.tablet else "phoneScreenshots"
+    shot_kinds = (["sevenInchScreenshots", "tenInchScreenshots"]
+                  if args.tablet else ["phoneScreenshots"])
     print(f"package           {package}")
 
     for field, value in (("title", title), ("shortDescription", short), ("fullDescription", full)):
@@ -124,15 +125,14 @@ def main():
         if n > cap:
             sys.exit(f"{field} is over Play's limit")
 
-    shots = [] if args.tablet else SCREENSHOTS
-    files = [os.path.join(ASSETS, n) for n in shots] + \
+    shot_dir = TABLET_SHOTS_DIR if args.tablet else ASSETS
+    shots = TABLET_SHOTS if args.tablet else SCREENSHOTS
+    files = [os.path.join(shot_dir, n) for n in shots] + \
             [os.path.join(ASSETS, n) for n in GRAPHICS.values()]
     missing = [f for f in files if not os.path.exists(f)]
     if missing:
         sys.exit(f"missing assets: {missing}")
     print(f"assets            {len(files)} present")
-    if args.tablet:
-        print(f"screenshots       withheld until a tablet capture exists ({shot_kind})")
 
     if dry:
         print("\n--- full description ---")
@@ -196,19 +196,21 @@ def main():
     # upload appends in order. Skipped entirely when there is nothing fit to
     # send, rather than clearing the listing and leaving it with none.
     if shots:
-        requests.delete(
-            f"{BASE}/applications/{package}/edits/{edit}/listings/{LANGUAGE}/{shot_kind}",
-            headers=h, timeout=60)
+        for shot_kind in shot_kinds:
+            requests.delete(
+                f"{BASE}/applications/{package}/edits/{edit}/listings/{LANGUAGE}/{shot_kind}",
+                headers=h, timeout=60)
+            for name in shots:
+                with open(os.path.join(shot_dir, name), "rb") as fh:
+                    r = requests.post(
+                        f"{UPLOAD}/applications/{package}/edits/{edit}/listings/{LANGUAGE}/{shot_kind}",
+                        headers={**h, "Content-Type": "image/png"},
+                        params={"uploadType": "media"}, data=fh, timeout=600)
+                check(r, f"screenshot {name}")
+                print(f"  {shot_kind:17} {name}")
     else:
-        print(f"  {shot_kind}  withheld, left as they are")
-    for name in shots:
-        with open(os.path.join(ASSETS, name), "rb") as fh:
-            r = requests.post(
-                f"{UPLOAD}/applications/{package}/edits/{edit}/listings/{LANGUAGE}/{shot_kind}",
-                headers={**h, "Content-Type": "image/png"},
-                params={"uploadType": "media"}, data=fh, timeout=600)
-        check(r, f"screenshot {name}")
-        print(f"  {shot_kind:17} {name}")
+        for shot_kind in shot_kinds:
+            print(f"  {shot_kind}  withheld, left as they are")
 
     check(requests.post(f"{BASE}/applications/{package}/edits/{edit}:commit",
                         headers=h, timeout=300), "commit")
@@ -220,7 +222,8 @@ def main():
     verify = requests.post(f"{BASE}/applications/{package}/edits", headers=h, timeout=60).json()["id"]
     expected = {"icon": 1, "featureGraphic": 1}
     if shots:
-        expected[shot_kind] = len(shots)
+        for shot_kind in shot_kinds:
+            expected[shot_kind] = len(shots)
     wrong = []
     for kind, want in expected.items():
         r = requests.get(

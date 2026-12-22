@@ -9,4 +9,5 @@
         android:xlargeScreens="true"
         android:requiresSmallestWidthDp="600" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-permission android:name="com.android.vending.BILLING" />
 </manifest>
