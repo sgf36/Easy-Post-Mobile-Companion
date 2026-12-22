@@ -40,9 +40,9 @@ class _HtsScreenState extends State<HtsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(title: Text(t.navHts)),
-      drawer: NavDrawer(nav: widget.nav),
       body: Column(
         children: [
           Padding(

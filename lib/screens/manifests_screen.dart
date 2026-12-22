@@ -56,9 +56,9 @@ class _ManifestsScreenState extends State<ManifestsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(title: Text(t.navManifests)),
-      drawer: NavDrawer(nav: widget.nav),
       body: Column(
         children: [
           Padding(

@@ -236,8 +236,8 @@ class _TrackersScreenState extends State<TrackersScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
-      drawer: NavDrawer(nav: widget.nav),
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(
         title: Text(t.navTracking),
         actions: [

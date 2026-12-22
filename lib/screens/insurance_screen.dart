@@ -58,9 +58,9 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(title: Text(t.navInsurance)),
-      drawer: NavDrawer(nav: widget.nav),
       // Buying insurance is deliberately absent on mobile. Apple rejected 1.0
       // under guideline 5.1.1(ix): purchasing insurance and filing claims are
       // "highly regulated services", which App Review only permits from a

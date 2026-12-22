@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config.dart';
 import '../l10n/app_localizations.dart';
 import '../models/tracker.dart';
 import '../services/pairing_store.dart';
@@ -177,67 +178,120 @@ class _HomeShellState extends State<HomeShell> {
       formatDateTime(DateTime.tryParse((raw ?? '').toString()), t.localeName);
 }
 
-/// The shared navigation drawer.
+/// Shared chrome for every section: a modal drawer on the phone flavour, a
+/// permanent sidebar on the tablet flavour (the desktop app's layout, on a
+/// tablet).
+class AppScaffold extends StatelessWidget {
+  final AppNav nav;
+  final PreferredSizeWidget? appBar;
+  final Widget body;
+  final Widget? floatingActionButton;
+
+  /// Tests pass this so they can exercise the sidebar without a flavour.
+  final bool? forceSidebar;
+
+  const AppScaffold({
+    super.key,
+    required this.nav,
+    this.appBar,
+    required this.body,
+    this.floatingActionButton,
+    this.forceSidebar,
+  });
+
+  bool get _sidebar => forceSidebar ?? Config.isTabletBuild;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Scaffold(
+      appBar: appBar,
+      drawer: _sidebar ? null : NavDrawer(nav: nav),
+      body: body,
+      floatingActionButton: floatingActionButton,
+    );
+    if (!_sidebar) return content;
+    return Row(
+      children: [
+        SizedBox(
+          width: 280,
+          child: Material(
+            color: Brand.surface,
+            child: NavDrawer(nav: nav, permanent: true),
+          ),
+        ),
+        const VerticalDivider(width: 1, thickness: 1, color: Brand.border),
+        Expanded(child: content),
+      ],
+    );
+  }
+}
+
+/// The shared navigation drawer, or a permanent sidebar when [permanent].
 class NavDrawer extends StatelessWidget {
   final AppNav nav;
-  const NavDrawer({super.key, required this.nav});
+
+  /// When true this is a sidebar, not a modal drawer: it does not wrap in
+  /// [Drawer] and it does not pop the navigator on a tap.
+  final bool permanent;
+
+  const NavDrawer({super.key, required this.nav, this.permanent = false});
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Drawer(
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Image.asset('assets/icon/app_icon.png', height: 36, width: 36),
-                  const SizedBox(width: 12),
-                  // The product name, shortened to fit the drawer header. A
-                  // brand, so it is not translated — same rule as the carrier
-                  // names.
-                  const Expanded(
-                    child: Text('Easy-Post Mobile',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  ),
-                ],
-              ),
+    final panel = SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Image.asset('assets/icon/app_icon.png', height: 36, width: 36),
+                const SizedBox(width: 12),
+                // The product name, shortened to fit the drawer header. A
+                // brand, so it is not translated — same rule as the carrier
+                // names.
+                Expanded(
+                  child: Text(Config.productNameShort,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+              ],
             ),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView(
-                children: [
-                  _header(t.navSectionManage),
-                  for (final s in [
-                    Section.tracking,
-                    Section.history,
-                    Section.insurance,
-                    Section.claims,
-                    Section.manifests,
-                    Section.pickups,
-                    Section.refunds,
-                  ])
-                    _tile(context, s),
-                  _header(t.navSectionTools),
-                  for (final s in [Section.reports, Section.hts]) _tile(context, s),
-                ],
-              ),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: ListView(
+              children: [
+                _header(t.navSectionManage),
+                for (final s in [
+                  Section.tracking,
+                  Section.history,
+                  Section.insurance,
+                  Section.claims,
+                  Section.manifests,
+                  Section.pickups,
+                  Section.refunds,
+                ])
+                  _tile(context, s),
+                _header(t.navSectionTools),
+                for (final s in [Section.reports, Section.hts]) _tile(context, s),
+              ],
             ),
-            const Divider(height: 1),
-            ListTile(
-              leading: const Icon(Icons.link_off),
-              title: Text(t.drawerUnpair),
-              onTap: () {
-                Navigator.of(context).pop();
-                nav.onUnpair();
-              },
-            ),
-          ],
-        ),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.link_off),
+            title: Text(t.drawerUnpair),
+            onTap: () {
+              if (!permanent) Navigator.of(context).pop();
+              nav.onUnpair();
+            },
+          ),
+        ],
       ),
     );
+    return permanent ? panel : Drawer(child: panel);
   }
 
   Widget _header(String text) => Padding(
@@ -255,7 +309,7 @@ class NavDrawer extends StatelessWidget {
       selected: selected,
       selectedTileColor: Brand.accentSoft,
       onTap: () {
-        Navigator.of(context).pop();
+        if (!permanent) Navigator.of(context).pop();
         if (!selected) nav.onSelect(s);
       },
     );

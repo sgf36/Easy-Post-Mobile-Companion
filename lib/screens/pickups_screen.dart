@@ -97,9 +97,9 @@ class _PickupsScreenState extends State<PickupsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    return AppScaffold(
+      nav: widget.nav,
       appBar: AppBar(title: Text(t.navPickups)),
-      drawer: NavDrawer(nav: widget.nav),
       body: Column(
         children: [
           Padding(

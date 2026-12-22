@@ -30,7 +30,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.spencerfields.easypostmobilecompanion"
+        // applicationId is per flavour: phone keeps the live Play listing,
+        // tablet is a separate listing named Easy-Post for Tablets.
         // mobile_scanner + flutter_secure_storage both support 21+.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
@@ -38,6 +39,20 @@ android {
         versionName = flutter.versionName
         // Empty in builds without the key, which then draw the fallback map.
         manifestPlaceholders["googleMapsKey"] = System.getenv("GOOGLE_MAPS_KEY") ?: ""
+    }
+
+    flavorDimensions += "form"
+    productFlavors {
+        // Launcher names live in src/<flavour>/res/values/strings.xml.
+        // AGP 9 disables resValues by default, so they are not set here.
+        create("phone") {
+            dimension = "form"
+            applicationId = "com.spencerfields.easypostmobilecompanion"
+        }
+        create("tablet") {
+            dimension = "form"
+            applicationId = "com.spencerfields.easypostfortablets"
+        }
     }
 
     signingConfigs {

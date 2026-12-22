@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overridden per flavour in src/phone and src/tablet. -->
+    <string name="app_name">Easy-Post</string>
+</resources>
+

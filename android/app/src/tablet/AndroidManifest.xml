@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Tablet flavour only. Play uses this to hide the listing from phones.
+         Camera is already required=false in main; telephony is named so a
+         tablet without a radio is not treated as incompatible. -->
+    <supports-screens
+        android:smallScreens="false"
+        android:normalScreens="false"
+        android:largeScreens="true"
+        android:xlargeScreens="true"
+        android:requiresSmallestWidthDp="600" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+</manifest>
