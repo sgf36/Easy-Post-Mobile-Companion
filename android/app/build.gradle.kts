@@ -87,6 +87,28 @@ flutter {
     source = "../.."
 }
 
+// integration_test is a dev dependency. Flutter still writes it into
+// GeneratedPluginRegistrant.java, and a release compile then fails because
+// that plugin is not on the release classpath.
+tasks.configureEach {
+    if (name.startsWith("compile") && name.contains("Java")) {
+        doFirst {
+            val registrant = file("src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java")
+            if (!registrant.exists()) return@doFirst
+            val original = registrant.readText()
+            val stripped = original.replace(
+                Regex(
+                    "\\s*try \\{\\s*flutterEngine\\.getPlugins\\(\\)\\.add\\(new dev\\.flutter\\.plugins\\.integration_test\\.IntegrationTestPlugin\\(\\)\\);\\s*\\} catch \\(Exception e\\) \\{\\s*Log\\.e\\(TAG, \"Error registering plugin integration_test[^\"]*\", e\\);\\s*\\}"
+                ),
+                "\n"
+            )
+            if (stripped != original) {
+                registrant.writeText(stripped)
+            }
+        }
+    }
+}
+
 dependencies {
     implementation("com.google.android.gms:play-services-maps:19.2.0")
 }

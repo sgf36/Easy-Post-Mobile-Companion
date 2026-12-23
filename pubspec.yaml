@@ -35,7 +35,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 #
 # The build NUMBER is still supplied by CI (github.run_number), because it has
 # to increase per upload and a file in git cannot do that on its own.
-version: 1.4.0+1
+version: 1.5.1+145
 
 environment:
   sdk: ^3.12.2
@@ -78,6 +78,10 @@ dependencies:
   # Opens a carrier's own tracking page in the browser.
   url_launcher: ^6.3.2
   share_plus: ^13.3.1
+
+  # Production unlock on the tablet listing. Same product id as the
+  # Microsoft Store build (`production_unlock`). Not used by the phone flavour.
+  in_app_purchase: ^3.2.3
 
 dev_dependencies:
   flutter_test:

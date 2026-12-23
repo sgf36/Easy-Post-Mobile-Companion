@@ -19,7 +19,14 @@ The app is unusable without pairing. `RootGate` opens on `PairScreen` and no
 other screen is reachable, so a reviewer who is handed the binary sees a QR
 scanner and nothing else. Play will reject on that alone.
 
-Give the reviewer the same route App Review uses:
+**Tablet listing (`com.spencerfields.easypostfortablets`):** all functionality
+is restricted until an EasyPost key is pasted, or the reviewer uses the demo
+code. On the setup screen choose **Enter review code instead** and enter
+`epmc-demo-7f3a9c2e`. That loads invented shipments only — no live account,
+no production postage. Production mode is a Play Billing unlock
+(`production_unlock`) and is not required to review the rest of the app.
+
+**Phone listing:** give the reviewer the same route App Review uses:
 
 | | |
 |---|---|
@@ -62,12 +69,15 @@ child-directed content. The app requires a paid business licence to do anything.
 
 ## Government apps, financial features, health
 
-**No** to all three.
+**No** to government apps and health.
 
-"Financial features" is the one worth pausing on. The app shows what a label
-cost and whether a refund was settled, but it moves no money, offers no credit,
-handles no payment instrument and has no in-app purchase — the licence is bought
-on the desktop side. None of Play's financial-features categories apply.
+**Tablet listing:** **Yes** to in-app purchases. Production postage is a
+one-time Play Billing product `production_unlock`. Test mode (and reviewing
+the app) does not require it. The purchase does not move postage money — that
+still goes through EasyPost on the user's own key.
+
+**Phone listing:** still **No**. The companion has no Play purchase; the
+licence is bought on the desktop side.
 
 ## Privacy policy
 

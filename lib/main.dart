@@ -5,7 +5,14 @@ import 'l10n/app_localizations.dart';
 import 'screens/home_shell.dart';
 import 'screens/pair_screen.dart';
 import 'screens/pairing_lost_screen.dart';
+import 'screens/setup_screen.dart';
+import 'services/addresses.dart';
+import 'services/demo_api.dart';
+import 'services/direct_proxy.dart';
+import 'services/easypost_api.dart';
+import 'services/ep_credentials.dart';
 import 'services/pairing_store.dart';
+import 'services/production_unlock.dart';
 import 'services/proxy_client.dart';
 import 'services/review_prompt.dart';
 import 'services/unpair.dart';
@@ -39,7 +46,9 @@ class CompanionApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: _forcedLocale.isEmpty ? null : Locale(_forcedLocale),
       theme: Brand.theme(),
-      home: RootGate(reviewPrompt: reviewPrompt, proxy: proxy),
+      home: Config.isTabletBuild
+          ? TabletRootGate(reviewPrompt: reviewPrompt)
+          : RootGate(reviewPrompt: reviewPrompt, proxy: proxy),
     );
   }
 }
@@ -174,6 +183,101 @@ class _RootGateState extends State<RootGate> with WidgetsBindingObserver {
       onUnpair: _unpair,
       review: _review,
       proxy: _proxy,
+    );
+  }
+}
+
+/// Tablet console: EasyPost keys on the device, no desktop pairing.
+class TabletRootGate extends StatefulWidget {
+  final ReviewPrompt? reviewPrompt;
+
+  const TabletRootGate({super.key, this.reviewPrompt});
+
+  @override
+  State<TabletRootGate> createState() => _TabletRootGateState();
+}
+
+class _TabletRootGateState extends State<TabletRootGate> {
+  final EpCredentialStore _store = EpCredentialStore();
+  final AddressBookStore _book = AddressBookStore();
+  late final ProductionUnlock _unlock = defaultProductionUnlock();
+  EpCredentials? _creds;
+  bool _loading = true;
+
+  late final ReviewPrompt _review = widget.reviewPrompt ?? StoreReviewPrompt();
+
+  /// Dummy pairing blob so existing list screens keep their signature.
+  static const _shellCreds = PairingCredentials(
+    deviceToken: '',
+    kek: '',
+    proxyUrl: '',
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (Config.tabletAutoDemo) {
+      final demo = const EpCredentials(
+        testKey: DemoEasyPostApi.key,
+        activeMode: EpCredentials.modeTest,
+      );
+      await _store.save(demo);
+      if (!mounted) return;
+      setState(() {
+        _creds = demo;
+        _loading = false;
+      });
+      return;
+    }
+    final creds = await _store.load();
+    if (!mounted) return;
+    setState(() {
+      _creds = creds.hasAnyKey ? creds : null;
+      _loading = false;
+    });
+  }
+
+  void _onReady(EpCredentials creds) {
+    setState(() => _creds = creds);
+  }
+
+  Future<void> _onChanged(EpCredentials creds) async {
+    setState(() => _creds = creds);
+  }
+
+  Future<void> _clearKeys() async {
+    await _store.clear();
+    if (!mounted) return;
+    setState(() => _creds = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final creds = _creds;
+    if (creds == null || creds.activeKey == null || creds.activeKey!.isEmpty) {
+      return SetupScreen(store: _store, onReady: _onReady);
+    }
+    final api = creds.activeKey == DemoEasyPostApi.key
+        ? DemoEasyPostApi()
+        : EasyPostApi(apiKey: creds.activeKey!);
+    return HomeShell(
+      creds: _shellCreds,
+      onUnpair: _clearKeys,
+      review: _review,
+      proxy: DirectProxyClient(api),
+      api: api,
+      epCreds: creds,
+      epStore: _store,
+      onEpChanged: _onChanged,
+      addressBook: _book,
+      unlock: _unlock,
     );
   }
 }

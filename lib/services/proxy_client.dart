@@ -67,6 +67,9 @@ class ProxyClient {
 
   ProxyClient._real([this._client]);
 
+  /// Subclasses that call EasyPost with a key on the device (tablet console).
+  ProxyClient.direct([this._client]);
+
   /// Null in the app, which then uses the package's top-level functions exactly
   /// as it always has.
   final http.Client? _client;

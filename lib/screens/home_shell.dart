@@ -7,7 +7,11 @@ import '../services/pairing_store.dart';
 import '../services/review_prompt.dart';
 import '../services/proxy_client.dart';
 import '../theme.dart';
+import 'address_book_screen.dart';
+import 'batch_screen.dart';
 import 'claims_screen.dart';
+import 'create_shipment_screen.dart';
+import 'dashboard_screen.dart';
 import 'hts_screen.dart';
 import 'insurance_screen.dart';
 import 'manifests_screen.dart';
@@ -16,10 +20,19 @@ import 'refunds_screen.dart';
 import 'reports_screen.dart';
 import 'resource_detail_screen.dart';
 import 'resource_list_screen.dart';
+import 'settings_screen.dart';
 import 'trackers_screen.dart';
+import '../services/addresses.dart';
+import '../services/easypost_api.dart';
+import '../services/ep_credentials.dart';
+import '../services/production_unlock.dart';
 
 /// The app's sections, mirroring Easy-Post Desktop's sidebar.
 enum Section {
+  dashboard,
+  createShipment,
+  batch,
+  addressBook,
   tracking,
   history,
   insurance,
@@ -29,10 +42,15 @@ enum Section {
   refunds,
   reports,
   hts,
+  settings,
 }
 
 extension SectionMeta on Section {
   String label(AppLocalizations t) => switch (this) {
+        Section.dashboard => t.navDashboard,
+        Section.createShipment => t.navCreateShipment,
+        Section.batch => t.navBatch,
+        Section.addressBook => t.navAddressBook,
         Section.tracking => t.navTracking,
         Section.history => t.navHistory,
         Section.insurance => t.navInsurance,
@@ -42,9 +60,14 @@ extension SectionMeta on Section {
         Section.refunds => t.navRefunds,
         Section.reports => t.navReports,
         Section.hts => t.navHts,
+        Section.settings => t.navSettings,
       };
 
   IconData get icon => switch (this) {
+        Section.dashboard => Icons.dashboard,
+        Section.createShipment => Icons.add_box,
+        Section.batch => Icons.library_add,
+        Section.addressBook => Icons.contacts,
         Section.tracking => Icons.local_shipping,
         Section.history => Icons.history,
         Section.insurance => Icons.verified_user,
@@ -54,6 +77,7 @@ extension SectionMeta on Section {
         Section.refunds => Icons.currency_exchange,
         Section.reports => Icons.bar_chart,
         Section.hts => Icons.travel_explore,
+        Section.settings => Icons.settings,
       };
 }
 
@@ -76,8 +100,22 @@ class HomeShell extends StatefulWidget {
   /// root and so tests can answer for the network.
   final ProxyClient proxy;
 
+  /// Tablet console only: EasyPost key on the device, not a pairing.
+  final EasyPostApi? api;
+  final EpCredentials? epCreds;
+  final EpCredentialStore? epStore;
+  final Future<void> Function(EpCredentials)? onEpChanged;
+  final AddressBookStore? addressBook;
+  final ProductionUnlock? unlock;
+
   const HomeShell({
     super.key,
+    this.api,
+    this.epCreds,
+    this.epStore,
+    this.onEpChanged,
+    this.addressBook,
+    this.unlock,
     required this.creds,
     required this.onUnpair,
     required this.review,
@@ -89,7 +127,9 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  Section _section = Section.tracking;
+  late Section _section = widget.api != null
+      ? Section.dashboard
+      : Section.tracking;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +142,38 @@ class _HomeShellState extends State<HomeShell> {
     final proxy = widget.proxy;
     final t = AppLocalizations.of(context);
     return switch (_section) {
+      Section.dashboard => DashboardScreen(
+          nav: nav,
+          creds: c,
+          proxy: proxy,
+          mode: widget.epCreds?.activeMode ?? 'test',
+        ),
+      Section.createShipment => CreateShipmentScreen(
+          nav: nav,
+          api: widget.api!,
+          creds: widget.epCreds!,
+          book: widget.addressBook,
+        ),
+      Section.batch => BatchScreen(
+          nav: nav,
+          api: widget.api!,
+          book: widget.addressBook!,
+          mode: widget.epCreds!.activeMode,
+        ),
+      Section.addressBook => AddressBookScreen(
+          nav: nav,
+          api: widget.api!,
+          store: widget.addressBook!,
+          mode: widget.epCreds!.activeMode,
+        ),
+      Section.settings => SettingsScreen(
+          nav: nav,
+          creds: widget.epCreds!,
+          store: widget.epStore!,
+          onChanged: widget.onEpChanged!,
+          onClearKeys: widget.onUnpair,
+          unlock: widget.unlock ?? const OpenProductionUnlock(),
+        ),
       Section.tracking =>
         TrackersScreen(creds: c, nav: nav, review: widget.review, proxy: proxy),
       Section.history => ResourceListScreen(
@@ -263,31 +335,49 @@ class NavDrawer extends StatelessWidget {
           Expanded(
             child: ListView(
               children: [
+                if (Config.isTabletBuild) ...[
+                  _header(t.navSectionShipping),
+                  for (final s in [
+                    Section.dashboard,
+                    Section.createShipment,
+                    Section.batch,
+                    Section.addressBook,
+                    Section.manifests,
+                  ])
+                    _tile(context, s),
+                ],
                 _header(t.navSectionManage),
                 for (final s in [
                   Section.tracking,
                   Section.history,
                   Section.insurance,
                   Section.claims,
-                  Section.manifests,
+                  if (!Config.isTabletBuild) Section.manifests,
                   Section.pickups,
                   Section.refunds,
                 ])
                   _tile(context, s),
                 _header(t.navSectionTools),
-                for (final s in [Section.reports, Section.hts]) _tile(context, s),
+                for (final s in [
+                  Section.reports,
+                  Section.hts,
+                  if (Config.isTabletBuild) Section.settings,
+                ])
+                  _tile(context, s),
               ],
             ),
           ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.link_off),
-            title: Text(t.drawerUnpair),
-            onTap: () {
-              if (!permanent) Navigator.of(context).pop();
-              nav.onUnpair();
-            },
-          ),
+          if (!Config.isTabletBuild) ...[
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.link_off),
+              title: Text(t.drawerUnpair),
+              onTap: () {
+                if (!permanent) Navigator.of(context).pop();
+                nav.onUnpair();
+              },
+            ),
+          ],
         ],
       ),
     );
