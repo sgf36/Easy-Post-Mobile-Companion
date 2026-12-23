@@ -74,7 +74,7 @@ class EasyPostApi {
     while (true) {
       final body = await get('/$collection', query: {
         'page_size': '$pageSize',
-        if (beforeId != null) 'before_id': beforeId,
+        'before_id': ?beforeId,
       });
       final items = ((body[collection] as List<dynamic>?) ?? const [])
           .cast<Map<String, dynamic>>();
